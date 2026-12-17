@@ -2,6 +2,7 @@
 <html dir="rtl" lang="ar">
 <head>
     <script src="./js/bridge.js"></script>
+    <script src="./vendor/chart.umd.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>التقارير - المهندس للإنتاج الداجني</title>
@@ -13,6 +14,7 @@
         /* Custom styles for reports page if needed */
         .report-tabs {
             display: flex;
+            flex-wrap: wrap;
             gap: 10px;
             margin-bottom: 20px;
             overflow-x: auto;
@@ -629,15 +631,52 @@
         // Add similar handlers for other chart types
 
         // --- Update Chart --- 
+        const reportCharts = {};
+
         function updateChart(reportType, data) {
             const chartContainer = document.getElementById(`${reportType}-chart`);
             if (!chartContainer) return;
-            
-            // In a real implementation, you would use a charting library like Chart.js
-            // For now, just show a placeholder
-            chartContainer.innerHTML = `<div style="display: flex; justify-content: center; align-items: center; height: 100%; color: #666;">
-                <p>رسم بياني لـ ${getReportTitle(reportType)}</p>
-            </div>`;
+            const items = (data && data.items) || [];
+            if (!items.length) {
+                chartContainer.innerHTML = '<div style="display:flex;justify-content:center;align-items:center;height:100%;color:#666">لا توجد بيانات لعرضها في الرسم البياني</div>';
+                return;
+            }
+            if (typeof Chart === 'undefined') {
+                chartContainer.innerHTML = '<div style="display:flex;justify-content:center;align-items:center;height:100%;color:#666">الرسم البياني غير متاح</div>';
+                return;
+            }
+            chartContainer.innerHTML = '';
+            const canvas = document.createElement('canvas');
+            chartContainer.appendChild(canvas);
+
+            // تجميع الإجماليات حسب اليوم
+            const byDay = {};
+            items.forEach(it => {
+                const d = (it.date || '').slice(0, 10) || '-';
+                byDay[d] = (byDay[d] || 0) + (parseFloat(it.total) || 0);
+            });
+            const labels = Object.keys(byDay).sort();
+            const values = labels.map(l => byDay[l]);
+
+            if (reportCharts[reportType]) reportCharts[reportType].destroy();
+            reportCharts[reportType] = new Chart(canvas.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: getReportTitle(reportType),
+                        data: values,
+                        backgroundColor: 'rgba(37, 99, 235, 0.65)',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
         }
 
         // --- Filter Reports --- 
