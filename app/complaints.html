@@ -11,6 +11,10 @@
     <link rel="stylesheet" href="./styles/tailwind.css">
     <link rel="stylesheet" href="./styles/main.css">
     <style>
+        /* النوافذ المنبثقة مخفية حتى يفتحها المستخدم */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 1000; align-items: center; justify-content: center; }
+        .modal.open { display: flex; }
+
         /* Custom styles for complaints page */
         .status-badge {
             display: inline-block;
@@ -626,26 +630,7 @@
                             
                             <div class="comment-section">
                                 <h4 class="font-bold mb-2">التعليقات</h4>
-                                <div class="comments-list">
-                                    <div class="comment">
-                                        <div class="comment-header">
-                                            <div class="comment-author">محمد علي</div>
-                                            <div class="comment-date">16/05/2025 09:20</div>
-                                        </div>
-                                        <div class="comment-text">
-                                            تم التواصل مع العميل وشرح سبب التأخير، وتم الاتفاق على تعويض مناسب.
-                                        </div>
-                                    </div>
-                                    <div class="comment">
-                                        <div class="comment-header">
-                                            <div class="comment-author">أحمد محمد (العميل)</div>
-                                            <div class="comment-date">16/05/2025 10:15</div>
-                                        </div>
-                                        <div class="comment-text">
-                                            أشكركم على سرعة الاستجابة والتعويض المقدم.
-                                        </div>
-                                    </div>
-                                </div>
+                                <div class="comments-list" id="complaint-comments-list"><div class="text-sm text-gray-500 py-2">لا توجد تعليقات.</div></div>
                                 
                                 <div class="add-comment mt-4">
                                     <h4 class="font-bold mb-2">إضافة تعليق</h4>
@@ -665,7 +650,6 @@
                 </div>
             </main>
         </div>
-    </div>
 
     <script>
         // --- Global Variables & Elements --- 
