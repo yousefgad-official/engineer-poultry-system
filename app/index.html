@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <script src="./js/bridge.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المهندس للإنتاج الداجني</title>
+    <link rel="stylesheet" href="./styles/tailwind.css">
+    <link rel="stylesheet" href="./styles/main.css">
+    <style>
+        html, body { height: 100%; margin: 0; }
+        .splash {
+            height: 100%; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; gap: 16px; background: #f3f4f6;
+        }
+        .splash img { width: 140px; height: 140px; object-fit: contain; }
+        .splash h1 { font-size: 20px; color: #1f2937; margin: 0; }
+        .splash p { color: #6b7280; font-size: 14px; margin: 0; }
+    </style>
+</head>
+<body>
+    <div class="splash">
+        <img src="assets/logo.png" alt="شعار المهندس للإنتاج الداجني">
+        <h1>المهندس للإنتاج الداجني</h1>
+        <p>جارٍ تحميل النظام...</p>
+    </div>
+    <script>
+        // نقطة الدخول: تحويل إلى لوحة التحكم أو شاشة الدخول
+        (function () {
+            var user = null;
+            try { user = JSON.parse(sessionStorage.getItem('currentUser') || 'null'); } catch (e) { user = null; }
+            setTimeout(function () {
+                window.location.replace(user ? 'dashboard.html' : 'login.html');
+            }, 300);
+        })();
+    </script>
+</body>
+</html>

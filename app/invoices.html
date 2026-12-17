@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <script src="./js/bridge.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الفواتير - المهندس للإنتاج الداجني</title>
+    <!-- Include Font Awesome for icons -->
+    <link rel="stylesheet" href="./vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="./styles/tailwind.css">
+    <link rel="stylesheet" href="./styles/main.css">
+    <style>
+        /* Custom styles for tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+        .tab-button {
+            padding: 0.8rem 1.5rem;
+            cursor: pointer;
+            border: none;
+            background-color: transparent;
+            color: var(--text-light);
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+        }
+        .tab-button.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        /* Style for invoice items table inside modal */
+        .invoice-items-table th,
+        .invoice-items-table td {
+             padding: 0.5rem;
+             text-align: center;
+             vertical-align: middle;
+        }
+         .invoice-items-table input,
+         .invoice-items-table select {
+             text-align: center;
+             min-width: 80px; /* Ensure inputs are not too small */
+         }
+         .invoice-items-table .item-notes input {
+             text-align: right;
+             min-width: 150px;
+         }
+         .invoice-items-table .chick-type-select {
+             min-width: 120px;
+         }
+         .invoice-totals {
+             margin-top: 1rem;
+             padding-top: 1rem;
+             border-top: 1px solid var(--border-color);
+         }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <img src="assets/logo.png" alt="شعار المهندس" class="sidebar-logo">
+                <h1 class="sidebar-title">المهندس للإنتاج الداجني</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="sidebar-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>لوحة التحكم</span>
+                </a>
+                <a href="suppliers.html" class="sidebar-item">
+                    <i class="fas fa-truck-loading"></i>
+                    <span>الموردين</span>
+                </a>
+                <a href="customers.html" class="sidebar-item">
+                    <i class="fas fa-users"></i>
+                    <span>العملاء</span>
+                </a>
+                 <a href="chick-prices.html" class="sidebar-item">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>أسعار الكتاكيت</span>
+                </a>
+                <a href="chick-distribution.html" class="sidebar-item">
+                    <i class="fas fa-truck"></i>
+                    <span>توزيع الكتاكيت</span>
+                </a>
+                 <a href="invoices.html" class="sidebar-item active"> <!-- Active item -->
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>الفواتير</span>
+                </a>
+                 <a href="expenses.html" class="sidebar-item">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>المصروفات</span>
+                </a>
+                <a href="bank-accounts.html" class="sidebar-item">
+                    <i class="fas fa-university"></i>
+                    <span>الحسابات البنكية</span>
+                </a>
+                <a href="vehicles.html" class="sidebar-item">
+                    <i class="fas fa-car"></i>
+                    <span>السيارات والأصول</span>
+                </a>
+                <a href="employees.html" class="sidebar-item">
+                    <i class="fas fa-users-cog"></i>
+                    <span>الموظفين</span>
+                </a>
+                 <a href="reports.html" class="sidebar-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>التقارير</span>
+                </a>
+                 <a href="complaints.html" class="sidebar-item">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>الشكاوى والمقترحات</span>
+                </a>
+                 <a href="supplier-evaluation.html" class="sidebar-item">
+                    <i class="fas fa-star"></i>
+                    <span>تقييم الموردين</span>
+                </a>
+                 <a href="notifications.html" class="sidebar-item">
+                    <i class="fas fa-bell"></i>
+                    <span>الإشعارات</span>
+                </a>
+                <a href="settings.html" class="sidebar-item">
+                    <i class="fas fa-cog"></i>
+                    <span>الإعدادات</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                تم تطويره بواسطة يوسف جاد<br>
+                للدعم: 01145849279
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content-wrapper">
+            <!-- Header -->
+            <header class="header">
+                <h2 class="header-title">إدارة الفواتير</h2>
+                <div class="user-info">
+                    <span id="user-fullname">اسم المستخدم</span>
+                    <button id="logout-button" class="btn btn-logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>تسجيل الخروج</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="content-container">
+                <!-- Tabs Navigation -->
+                <div class="tabs">
+                    <button class="tab-button active" data-tab="sales-invoices">فواتير المبيعات</button>
+                    <button class="tab-button" data-tab="purchase-invoices">فواتير المشتريات</button>
+                </div>
+
+                <!-- Tab Content: Sales Invoices -->
+                <div id="sales-invoices" class="tab-content active">
+                    <div class="page-header flex justify-between items-center mb-4">
+                        <h3 class="page-title text-xl">قائمة فواتير المبيعات</h3>
+                        <button id="add-sales-invoice-modal-btn" class="btn btn-primary">
+                            <i class="fas fa-plus"></i>
+                            <span>إضافة فاتورة مبيعات</span>
+                        </button>
+                    </div>
+
+                    <!-- Search and Filter Bar -->
+                    <div class="card mb-4">
+                        <div class="flex flex-wrap gap-4 items-center">
+                            <div class="flex-grow relative">
+                                <input type="text" id="sales-search-input" class="form-control pr-10" placeholder="بحث بالعميل أو رقم الفاتورة...">
+                                <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                            </div>
+                             <div class="form-group">
+                                <label for="sales-filter-date-from" class="form-label">من تاريخ</label>
+                                <input type="date" id="sales-filter-date-from" class="form-control">
+                            </div>
+                             <div class="form-group">
+                                <label for="sales-filter-date-to" class="form-label">إلى تاريخ</label>
+                                <input type="date" id="sales-filter-date-to" class="form-control">
+                            </div>
+                             <div class="form-group">
+                                <label for="sales-filter-status" class="form-label">الحالة</label>
+                                <select id="sales-filter-status" class="form-control">
+                                    <option value="">الكل</option>
+                                    <option value="pending">معلقة</option>
+                                    <option value="paid">مدفوعة</option>
+                                    <option value="partial">مدفوعة جزئياً</option>
+                                    <option value="cancelled">ملغاة</option>
+                                </select>
+                            </div>
+                            <button id="sales-search-btn" class="btn btn-secondary self-end mb-3">
+                                <i class="fas fa-filter"></i>
+                                <span>تصفية</span>
+                            </button>
+                            <button id="sales-export-excel-btn" class="btn btn-secondary bg-green-600 hover:bg-green-700 text-white self-end mb-3">
+                                <i class="fas fa-file-excel"></i>
+                                <span>تصدير Excel</span>
+                            </button>
+                            <button id="sales-export-pdf-btn" class="btn btn-secondary bg-red-600 hover:bg-red-700 text-white self-end mb-3">
+                                <i class="fas fa-file-pdf"></i>
+                                <span>تصدير PDF</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sales Invoices Table -->
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>رقم الفاتورة</th>
+                                    <th>التاريخ</th>
+                                    <th>العميل</th>
+                                    <th>الإجمالي</th>
+                                    <th>المدفوع</th>
+                                    <th>المتبقي</th>
+                                    <th>الحالة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sales-invoices-table-body">
+                                <!-- Data will be loaded here -->
+                                <tr><td colspan="8" class="text-center text-gray-500 py-4">جاري تحميل البيانات...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                     <!-- Pagination (Optional) -->
+                     <div id="sales-pagination-controls" class="flex justify-center mt-4">
+                         <!-- Pagination buttons will be added here -->
+                     </div>
+                </div>
+
+                <!-- Tab Content: Purchase Invoices -->
+                <div id="purchase-invoices" class="tab-content">
+                     <div class="page-header flex justify-between items-center mb-4">
+                        <h3 class="page-title text-xl">قائمة فواتير المشتريات</h3>
+                        <button id="add-purchase-invoice-modal-btn" class="btn btn-primary">
+                            <i class="fas fa-plus"></i>
+                            <span>إضافة فاتورة مشتريات</span>
+                        </button>
+                    </div>
+
+                    <!-- Search and Filter Bar -->
+                    <div class="card mb-4">
+                        <div class="flex flex-wrap gap-4 items-center">
+                            <div class="flex-grow relative">
+                                <input type="text" id="purchase-search-input" class="form-control pr-10" placeholder="بحث بالمورد أو رقم الفاتورة...">
+                                <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                            </div>
+                             <div class="form-group">
+                                <label for="purchase-filter-date-from" class="form-label">من تاريخ</label>
+                                <input type="date" id="purchase-filter-date-from" class="form-control">
+                            </div>
+                             <div class="form-group">
+                                <label for="purchase-filter-date-to" class="form-label">إلى تاريخ</label>
+                                <input type="date" id="purchase-filter-date-to" class="form-control">
+                            </div>
+                             <div class="form-group">
+                                <label for="purchase-filter-status" class="form-label">الحالة</label>
+                                <select id="purchase-filter-status" class="form-control">
+                                    <option value="">الكل</option>
+                                    <option value="pending">معلقة</option>
+                                    <option value="paid">مدفوعة</option>
+                                    <option value="partial">مدفوعة جزئياً</option>
+                                    <option value="cancelled">ملغاة</option>
+                                </select>
+                            </div>
+                            <button id="purchase-search-btn" class="btn btn-secondary self-end mb-3">
+                                <i class="fas fa-filter"></i>
+                                <span>تصفية</span>
+                            </button>
+                             <button id="purchase-export-excel-btn" class="btn btn-secondary bg-green-600 hover:bg-green-700 text-white self-end mb-3">
+                                <i class="fas fa-file-excel"></i>
+                                <span>تصدير Excel</span>
+                            </button>
+                            <button id="purchase-export-pdf-btn" class="btn btn-secondary bg-red-600 hover:bg-red-700 text-white self-end mb-3">
+                                <i class="fas fa-file-pdf"></i>
+                                <span>تصدير PDF</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Purchase Invoices Table -->
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>رقم الفاتورة</th>
+                                    <th>تاريخ الفاتورة</th>
+                                    <th>تاريخ الاستحقاق</th>
+                                    <th>المورد</th>
+                                    <th>الإجمالي</th>
+                                    <th>المدفوع</th>
+                                    <th>المتبقي</th>
+                                    <th>الحالة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="purchase-invoices-table-body">
+                                <!-- Data will be loaded here -->
+                                <tr><td colspan="9" class="text-center text-gray-500 py-4">جاري تحميل البيانات...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                     <!-- Pagination (Optional) -->
+                     <div id="purchase-pagination-controls" class="flex justify-center mt-4">
+                         <!-- Pagination buttons will be added here -->
+                     </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Add/Edit Sales Invoice Modal (Similar to chick-distribution modal) -->
+    <div id="sales-invoice-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center" style="display: none; z-index: 100;">
+        <div class="card w-full max-w-4xl mx-auto">
+            <div class="card-header flex justify-between items-center">
+                <h4 id="sales-modal-title" class="card-title">إضافة فاتورة مبيعات</h4>
+                <button class="close-modal-btn text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="sales-invoice-form">
+                    <input type="hidden" id="sales-invoice-id">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        <div class="form-group">
+                            <label for="sales-invoice-number" class="form-label">رقم الفاتورة</label>
+                            <input type="text" id="sales-invoice-number" class="form-control" disabled> <!-- Auto-generated -->
+                        </div>
+                        <div class="form-group">
+                            <label for="sales-invoice-date" class="form-label">تاريخ الفاتورة <span class="text-red-500">*</span></label>
+                            <input type="date" id="sales-invoice-date" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="sales-customer-id" class="form-label">العميل <span class="text-red-500">*</span></label>
+                            <select id="sales-customer-id" class="form-control" required>
+                                <option value="">اختر العميل...</option>
+                                <!-- Options loaded dynamically -->
+                            </select>
+                        </div>
+                         <div class="form-group">
+                            <label for="sales-vehicle-id" class="form-label">السيارة</label>
+                            <select id="sales-vehicle-id" class="form-control">
+                                <option value="">اختر السيارة...</option>
+                                <!-- Options loaded dynamically -->
+                            </select>
+                        </div>
+                         <div class="form-group">
+                            <label for="sales-employee-id" class="form-label">الموظف المسؤول</label>
+                            <select id="sales-employee-id" class="form-control">
+                                <option value="">اختر الموظف...</option>
+                                <!-- Options loaded dynamically -->
+                            </select>
+                        </div>
+                         <div class="form-group">
+                            <label for="sales-invoice-status" class="form-label">حالة الفاتورة</label>
+                            <select id="sales-invoice-status" class="form-control">
+                                <option value="pending">معلقة</option>
+                                <option value="paid">مدفوعة</option>
+                                <option value="partial">مدفوعة جزئياً</option>
+                                <option value="cancelled">ملغاة</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <h5 class="text-lg font-semibold mb-2 border-t pt-3">بنود الفاتورة</h5>
+                    <div class="table-container mb-4">
+                        <table class="table invoice-items-table" id="sales-invoice-items-table">
+                            <thead>
+                                <tr>
+                                    <th>نوع الكتكوت <span class="text-red-500">*</span></th>
+                                    <th>الكمية <span class="text-red-500">*</span></th>
+                                    <th>السعر <span class="text-red-500">*</span></th>
+                                    <th>الإجمالي</th>
+                                    <th class="item-notes">ملاحظات</th>
+                                    <th><button type="button" id="add-sales-item-row" class="btn btn-sm btn-success px-2 py-1"><i class="fas fa-plus"></i></button></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Item rows will be added here -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 invoice-totals">
+                         <div class="form-group">
+                            <label for="sales-total-amount" class="form-label">إجمالي الفاتورة</label>
+                            <input type="number" id="sales-total-amount" class="form-control" disabled>
+                        </div>
+                         <div class="form-group">
+                            <label for="sales-amount-paid" class="form-label">المبلغ المدفوع</label>
+                            <input type="number" step="0.01" id="sales-amount-paid" class="form-control" value="0">
+                        </div>
+                         <div class="form-group">
+                            <label for="sales-amount-due" class="form-label">المبلغ المتبقي</label>
+                            <input type="number" id="sales-amount-due" class="form-control" disabled>
+                        </div>
+                     </div>
+
+                     <div class="form-group mb-4">
+                        <label for="sales-invoice-notes" class="form-label">ملاحظات الفاتورة</label>
+                        <textarea id="sales-invoice-notes" class="form-control" rows="2"></textarea>
+                    </div>
+
+                    <div class="modal-footer mt-4 flex justify-end gap-2">
+                        <button type="button" class="btn btn-secondary bg-gray-300 text-gray-800 hover:bg-gray-400 cancel-modal-btn">إلغاء</button>
+                        <button type="submit" id="save-sales-invoice-btn" class="btn btn-primary">حفظ الفاتورة</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Purchase Invoice Modal -->
+     <div id="purchase-invoice-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center" style="display: none; z-index: 100;">
+        <div class="card w-full max-w-4xl mx-auto">
+            <div class="card-header flex justify-between items-center">
+                <h4 id="purchase-modal-title" class="card-title">إضافة فاتورة مشتريات</h4>
+                <button class="close-modal-btn text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="purchase-invoice-form">
+                    <input type="hidden" id="purchase-invoice-id">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        <div class="form-group">
+                            <label for="purchase-invoice-number" class="form-label">رقم فاتورة المورد <span class="text-red-500">*</span></label>
+                            <input type="text" id="purchase-invoice-number" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="purchase-invoice-date" class="form-label">تاريخ الفاتورة <span class="text-red-500">*</span></label>
+                            <input type="date" id="purchase-invoice-date" class="form-control" required>
+                        </div>
+                         <div class="form-group">
+                            <label for="purchase-due-date" class="form-label">تاريخ الاستحقاق</label>
+                            <input type="date" id="purchase-due-date" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="purchase-supplier-id" class="form-label">المورد <span class="text-red-500">*</span></label>
+                            <select id="purchase-supplier-id" class="form-control" required>
+                                <option value="">اختر المورد...</option>
+                                <!-- Options loaded dynamically -->
+                            </select>
+                        </div>
+                         <div class="form-group">
+                            <label for="purchase-employee-id" class="form-label">الموظف المسؤول</label>
+                            <select id="purchase-employee-id" class="form-control">
+                                <option value="">اختر الموظف...</option>
+                                <!-- Options loaded dynamically -->
+                            </select>
+                        </div>
+                         <div class="form-group">
+                            <label for="purchase-invoice-status" class="form-label">حالة الفاتورة</label>
+                            <select id="purchase-invoice-status" class="form-control">
+                                <option value="pending">معلقة</option>
+                                <option value="paid">مدفوعة</option>
+                                <option value="partial">مدفوعة جزئياً</option>
+                                <option value="cancelled">ملغاة</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <h5 class="text-lg font-semibold mb-2 border-t pt-3">بنود الفاتورة</h5>
+                    <div class="table-container mb-4">
+                        <table class="table invoice-items-table" id="purchase-invoice-items-table">
+                            <thead>
+                                <tr>
+                                    <th>نوع الكتكوت <span class="text-red-500">*</span></th>
+                                    <th>الكمية <span class="text-red-500">*</span></th>
+                                    <th>السعر <span class="text-red-500">*</span></th>
+                                    <th>الإجمالي</th>
+                                    <th class="item-notes">ملاحظات</th>
+                                    <th><button type="button" id="add-purchase-item-row" class="btn btn-sm btn-success px-2 py-1"><i class="fas fa-plus"></i></button></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Item rows will be added here -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 invoice-totals">
+                         <div class="form-group">
+                            <label for="purchase-total-amount" class="form-label">إجمالي الفاتورة</label>
+                            <input type="number" id="purchase-total-amount" class="form-control" disabled>
+                        </div>
+                         <div class="form-group">
+                            <label for="purchase-amount-paid" class="form-label">المبلغ المدفوع</label>
+                            <input type="number" step="0.01" id="purchase-amount-paid" class="form-control" value="0">
+                        </div>
+                         <div class="form-group">
+                            <label for="purchase-amount-due" class="form-label">المبلغ المتبقي</label>
+                            <input type="number" id="purchase-amount-due" class="form-control" disabled>
+                        </div>
+                     </div>
+
+                     <div class="form-group mb-4">
+                        <label for="purchase-invoice-notes" class="form-label">ملاحظات الفاتورة</label>
+                        <textarea id="purchase-invoice-notes" class="form-control" rows="2"></textarea>
+                    </div>
+
+                    <div class="modal-footer mt-4 flex justify-end gap-2">
+                        <button type="button" class="btn btn-secondary bg-gray-300 text-gray-800 hover:bg-gray-400 cancel-modal-btn">إلغاء</button>
+                        <button type="submit" id="save-purchase-invoice-btn" class="btn btn-primary">حفظ الفاتورة</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Global Variables & Elements --- 
+        const logoutButton = document.getElementById("logout-button");
+        const userFullNameSpan = document.getElementById("user-fullname");
+        const tabs = document.querySelectorAll(".tab-button");
+        const tabContents = document.querySelectorAll(".tab-content");
+
+        // Sales Invoice Elements
+        const addSalesInvoiceModalBtn = document.getElementById("add-sales-invoice-modal-btn");
+        const salesInvoiceModal = document.getElementById("sales-invoice-modal");
+        const salesInvoiceForm = document.getElementById("sales-invoice-form");
+        const salesInvoicesTableBody = document.getElementById("sales-invoices-table-body");
+        const salesItemsTableBody = document.querySelector("#sales-invoice-items-table tbody");
+        const addSalesItemRowBtn = document.getElementById("add-sales-item-row");
+        const salesCustomerIdSelect = document.getElementById("sales-customer-id");
+        const salesVehicleIdSelect = document.getElementById("sales-vehicle-id");
+        const salesEmployeeIdSelect = document.getElementById("sales-employee-id");
+        const salesTotalAmountInput = document.getElementById("sales-total-amount");
+        const salesAmountPaidInput = document.getElementById("sales-amount-paid");
+        const salesAmountDueInput = document.getElementById("sales-amount-due");
+        const salesSearchBtn = document.getElementById("sales-search-btn");
+
+        // Purchase Invoice Elements
+        const addPurchaseInvoiceModalBtn = document.getElementById("add-purchase-invoice-modal-btn");
+        const purchaseInvoiceModal = document.getElementById("purchase-invoice-modal");
+        const purchaseInvoiceForm = document.getElementById("purchase-invoice-form");
+        const purchaseInvoicesTableBody = document.getElementById("purchase-invoices-table-body");
+        const purchaseItemsTableBody = document.querySelector("#purchase-invoice-items-table tbody");
+        const addPurchaseItemRowBtn = document.getElementById("add-purchase-item-row");
+        const purchaseSupplierIdSelect = document.getElementById("purchase-supplier-id");
+        const purchaseEmployeeIdSelect = document.getElementById("purchase-employee-id");
+        const purchaseTotalAmountInput = document.getElementById("purchase-total-amount");
+        const purchaseAmountPaidInput = document.getElementById("purchase-amount-paid");
+        const purchaseAmountDueInput = document.getElementById("purchase-amount-due");
+        const purchaseSearchBtn = document.getElementById("purchase-search-btn");
+
+        let activeChickTypes = []; // Store active chick types for dropdowns
+
+        // --- Load User Info --- 
+        const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+        if (currentUser && currentUser.fullName) {
+            userFullNameSpan.textContent = currentUser.fullName;
+        } else {
+            userFullNameSpan.textContent = "مستخدم"; // Default
+        }
+
+        // --- Logout --- 
+        logoutButton.addEventListener("click", () => {
+            sessionStorage.removeItem("currentUser");
+            ipcRenderer.send("logout");
+            window.location.href = "login.html";
+        });
+
+        // --- Sidebar Active State --- 
+        function setActiveSidebarItem() {
+            const currentPath = window.location.pathname.split("/").pop();
+            const sidebarItems = document.querySelectorAll(".sidebar-item");
+            sidebarItems.forEach(item => {
+                item.classList.remove("active");
+                if (item.getAttribute("href") === currentPath) {
+                    item.classList.add("active");
+                }
+            });
+        }
+
+        // --- Tab Handling --- 
+        tabs.forEach(tab => {
+            tab.addEventListener("click", () => {
+                tabs.forEach(t => t.classList.remove("active"));
+                tab.classList.add("active");
+                const targetTab = tab.getAttribute("data-tab");
+                tabContents.forEach(content => {
+                    content.classList.toggle("active", content.id === targetTab);
+                });
+                if (targetTab === "sales-invoices") loadSalesInvoices();
+                if (targetTab === "purchase-invoices") loadPurchaseInvoices();
+            });
+        });
+
+        // --- Modal Handling (Generic) --- 
+        function openModal(modalElement, title, editMode = false, data = null, type = "sales") {
+            const form = modalElement.querySelector("form");
+            form.reset();
+            modalElement.querySelector(".card-title").textContent = title;
+            form.querySelector("input[type=\"hidden\"]").value = ""; // Clear ID
+            const itemsTableBody = modalElement.querySelector(".invoice-items-table tbody");
+            itemsTableBody.innerHTML = ""; // Clear items
+
+            // Load common dropdowns
+            loadCommonDropdowns(type);
+
+            if (editMode && data) {
+                form.querySelector("input[type=\"hidden\"]").value = data.id;
+                // Populate common fields
+                form.querySelector(`input[id^="${type}-invoice-date"]`).value = data.date ? data.date.split("T")[0] : "";
+                form.querySelector(`select[id^="${type}-employee-id"]`).value = data.EmployeeId || "";
+                form.querySelector(`select[id^="${type}-invoice-status"]`).value = data.status || "pending";
+                form.querySelector(`input[id^="${type}-amount-paid"]`).value = data.amountPaid || 0;
+                form.querySelector(`textarea[id^="${type}-invoice-notes"]`).value = data.notes || "";
+
+                // Populate type-specific fields
+                if (type === "sales") {
+                    form.querySelector("#sales-invoice-number").value = data.invoiceNumber || "";
+                    form.querySelector("#sales-customer-id").value = data.CustomerId || "";
+                    form.querySelector("#sales-vehicle-id").value = data.VehicleId || "";
+                    if (data.SalesInvoiceItems && data.SalesInvoiceItems.length > 0) {
+                        data.SalesInvoiceItems.forEach(item => addInvoiceItemRow(item, "sales"));
+                    }
+                } else { // Purchase
+                    form.querySelector("#purchase-invoice-number").value = data.invoiceNumber || ""; // Supplier's invoice number
+                    form.querySelector("#purchase-due-date").value = data.dueDate ? data.dueDate.split("T")[0] : "";
+                    form.querySelector("#purchase-supplier-id").value = data.SupplierId || "";
+                     if (data.PurchaseInvoiceItems && data.PurchaseInvoiceItems.length > 0) {
+                        data.PurchaseInvoiceItems.forEach(item => addInvoiceItemRow(item, "purchase"));
+                    }
+                }
+                calculateTotals(type); // Recalculate totals
+            } else {
+                 // Set default date for new invoice
+                 form.querySelector(`input[id^="${type}-invoice-date"]`).valueAsDate = new Date();
+                 addInvoiceItemRow(null, type); // Add one empty row
+                 calculateTotals(type);
+            }
+            modalElement.style.display = "flex";
+        }
+
+        function closeModal(modalElement) {
+            modalElement.style.display = "none";
+        }
+
+        // Setup modal triggers and close buttons
+        addSalesInvoiceModalBtn.addEventListener("click", () => openModal(salesInvoiceModal, "إضافة فاتورة مبيعات", false, null, "sales"));
+        addPurchaseInvoiceModalBtn.addEventListener("click", () => openModal(purchaseInvoiceModal, "إضافة فاتورة مشتريات", false, null, "purchase"));
+
+        [salesInvoiceModal, purchaseInvoiceModal].forEach(modal => {
+            modal.querySelectorAll(".close-modal-btn, .cancel-modal-btn").forEach(btn => {
+                btn.addEventListener("click", () => closeModal(modal));
+            });
+            modal.addEventListener("click", (event) => {
+                if (event.target === modal) closeModal(modal);
+            });
+        });
+
+        // --- Load Dropdown Data --- 
+        function loadCommonDropdowns(type) {
+            ipcRenderer.send("get-active-employees");
+            ipcRenderer.send("get-active-chick-types");
+            if (type === "sales") {
+                ipcRenderer.send("get-active-customers");
+                ipcRenderer.send("get-active-vehicles");
+            } else {
+                ipcRenderer.send("get-active-suppliers");
+            }
+        }
+
+        ipcRenderer.on("active-employees-data", (event, employees) => {
+            populateDropdown(salesEmployeeIdSelect, employees, false, "fullName");
+            populateDropdown(purchaseEmployeeIdSelect, employees, false, "fullName");
+        });
+        ipcRenderer.on("active-chick-types-data", (event, types) => {
+            activeChickTypes = types || [];
+            // Populate existing item rows if any (might need adjustment)
+            document.querySelectorAll("select.chick-type-select").forEach(select => populateDropdown(select, activeChickTypes));
+        });
+        ipcRenderer.on("active-customers-data", (event, customers) => populateDropdown(salesCustomerIdSelect, customers));
+        ipcRenderer.on("active-vehicles-data", (event, vehicles) => populateDropdown(salesVehicleIdSelect, vehicles, true));
+        ipcRenderer.on("active-suppliers-data", (event, suppliers) => populateDropdown(purchaseSupplierIdSelect, suppliers));
+
+        function populateDropdown(selectElement, data, addOptional = false, nameField = "name") {
+            const currentValue = selectElement.value; // Preserve selection if possible
+            selectElement.innerHTML = `<option value="">اختر...</option>`; // Clear and add default
+            if (addOptional) {
+                 selectElement.innerHTML += `<option value="">-- لا يوجد --</option>`;
+            }
+            if (data && data.length > 0) {
+                data.forEach(item => {
+                    selectElement.innerHTML += `<option value="${item.id}">${item[nameField]}</option>`;
+                });
+            }
+            selectElement.value = currentValue; // Restore selection
+        }
+
+        // --- Invoice Items Table --- 
+        function addInvoiceItemRow(itemData = null, type = "sales") {
+            const tableBody = (type === "sales") ? salesItemsTableBody : purchaseItemsTableBody;
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td>
+                    <select class="form-control chick-type-select" required>
+                        <option value="">اختر النوع...</option>
+                        <!-- Options loaded by populateChickTypeDropdowns -->
+                    </select>
+                </td>
+                <td><input type="number" class="form-control item-quantity" value="${itemData?.quantity || 1}" min="1" required></td>
+                <td><input type="number" step="0.01" class="form-control item-price" value="${itemData?.price || 0}" required></td>
+                <td><input type="number" class="form-control item-total" value="${itemData?.total || 0}" disabled></td>
+                <td class="item-notes"><input type="text" class="form-control" value="${itemData?.notes || ""}"></td>
+                <td><button type="button" class="btn btn-sm btn-danger px-2 py-1 remove-item-row"><i class="fas fa-trash"></i></button></td>
+            `;
+            // Populate dropdown for the new row
+            const typeSelect = row.querySelector(".chick-type-select");
+            populateDropdown(typeSelect, activeChickTypes);
+             if (itemData && (itemData.ChickTypeId || itemData.chickTypeId)) { // Handle potential variations
+                 typeSelect.value = itemData.ChickTypeId || itemData.chickTypeId;
+             }
+
+            tableBody.appendChild(row);
+            addRowEventListeners(row, type);
+        }
+
+        addSalesItemRowBtn.addEventListener("click", () => addInvoiceItemRow(null, "sales"));
+        addPurchaseItemRowBtn.addEventListener("click", () => addInvoiceItemRow(null, "purchase"));
+
+        function addRowEventListeners(row, type) {
+            row.querySelector(".remove-item-row").addEventListener("click", (e) => {
+                e.target.closest("tr").remove();
+                calculateTotals(type);
+            });
+            row.querySelectorAll(".item-quantity, .item-price").forEach(input => {
+                input.addEventListener("input", () => calculateTotals(type));
+            });
+             row.querySelector(".chick-type-select").addEventListener("change", (e) => {
+                 const selectedTypeId = e.target.value;
+                 if (selectedTypeId) {
+                     // Find the price input in the same row
+                     const priceInput = e.target.closest("tr").querySelector(".item-price");
+                     // Request latest price only if price input is empty or zero
+                     if (priceInput && (!priceInput.value || parseFloat(priceInput.value) === 0)) {
+                         ipcRenderer.send("get-latest-price-for-type", { typeId: selectedTypeId, rowElementId: row.id || null }); // Pass row identifier if needed
+                     }
+                 }
+             });
+             // Assign a unique ID to the row if it doesn't have one, for targeting price updates
+             if (!row.id) row.id = `item-row-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
+        }
+
+        // Listener for latest price - Needs refinement to target correct row
+        ipcRenderer.on("latest-price-data", (event, data) => {
+            if (data && data.price) {
+                // Attempt to find the target row based on focus or passed ID
+                const activeSelect = document.activeElement;
+                let targetRow = null;
+                if (activeSelect && activeSelect.classList.contains("chick-type-select")) {
+                    targetRow = activeSelect.closest("tr");
+                }
+                // Add logic here if rowElementId was passed and is reliable
+
+                if (targetRow) {
+                    const priceInput = targetRow.querySelector(".item-price");
+                    const type = targetRow.closest("table").id.includes("sales") ? "sales" : "purchase";
+                    if (priceInput && (!priceInput.value || parseFloat(priceInput.value) === 0)) {
+                        priceInput.value = data.price;
+                        calculateTotals(type);
+                    }
+                }
+            }
+        });
+
+        // --- Calculations --- 
+        function calculateTotals(type = "sales") {
+            const tableBody = (type === "sales") ? salesItemsTableBody : purchaseItemsTableBody;
+            const totalAmountInput = (type === "sales") ? salesTotalAmountInput : purchaseTotalAmountInput;
+            let totalAmount = 0;
+            tableBody.querySelectorAll("tr").forEach(row => {
+                const quantity = parseFloat(row.querySelector(".item-quantity").value) || 0;
+                const price = parseFloat(row.querySelector(".item-price").value) || 0;
+                const itemTotal = quantity * price;
+                row.querySelector(".item-total").value = itemTotal.toFixed(2);
+                totalAmount += itemTotal;
+            });
+            totalAmountInput.value = totalAmount.toFixed(2);
+            calculateAmountDue(type);
+        }
+
+        function calculateAmountDue(type = "sales") {
+            const totalInput = (type === "sales") ? salesTotalAmountInput : purchaseTotalAmountInput;
+            const paidInput = (type === "sales") ? salesAmountPaidInput : purchaseAmountPaidInput;
+            const dueInput = (type === "sales") ? salesAmountDueInput : purchaseAmountDueInput;
+            const total = parseFloat(totalInput.value) || 0;
+            const paid = parseFloat(paidInput.value) || 0;
+            dueInput.value = (total - paid).toFixed(2);
+        }
+        salesAmountPaidInput.addEventListener("input", () => calculateAmountDue("sales"));
+        purchaseAmountPaidInput.addEventListener("input", () => calculateAmountDue("purchase"));
+
+        // --- Load Invoices --- 
+        function loadSalesInvoices(filters = {}) {
+            ipcRenderer.send("get-sales-invoices", filters);
+        }
+        function loadPurchaseInvoices(filters = {}) {
+            ipcRenderer.send("get-purchase-invoices", filters);
+        }
+
+        ipcRenderer.on("sales-invoices-data", (event, invoices) => displayInvoices(invoices, salesInvoicesTableBody, "sales"));
+        ipcRenderer.on("purchase-invoices-data", (event, invoices) => displayInvoices(invoices, purchaseInvoicesTableBody, "purchase"));
+
+        function displayInvoices(invoices, tableBody, type) {
+            tableBody.innerHTML = "";
+            const colCount = (type === "sales") ? 8 : 9;
+            if (invoices && invoices.length > 0) {
+                invoices.forEach(inv => {
+                    const row = document.createElement("tr");
+                    const formattedDate = inv.date ? new Date(inv.date).toLocaleDateString("ar-EG") : "-";
+                    const formattedDueDate = inv.dueDate ? new Date(inv.dueDate).toLocaleDateString("ar-EG") : "-";
+                    const amountDue = (inv.totalAmount || 0) - (inv.amountPaid || 0);
+                    let statusClass = "bg-yellow-100 text-yellow-800";
+                    let statusText = "معلقة";
+                    if (inv.status === "paid") { statusClass = "bg-green-100 text-green-800"; statusText = "مدفوعة"; }
+                    else if (inv.status === "partial") { statusClass = "bg-blue-100 text-blue-800"; statusText = "مدفوعة جزئياً"; }
+                    else if (inv.status === "cancelled") { statusClass = "bg-red-100 text-red-800"; statusText = "ملغاة"; }
+
+                    let rowHTML = `
+                        <td>${inv.invoiceNumber || inv.id}</td>
+                        <td>${formattedDate}</td>
+                        ${type === "purchase" ? `<td>${formattedDueDate}</td>` : ""}
+                        <td>${type === "sales" ? (inv.Customer?.name || "-") : (inv.Supplier?.name || "-")}</td>
+                        <td>${parseFloat(inv.totalAmount || 0).toFixed(2)}</td>
+                        <td>${parseFloat(inv.amountPaid || 0).toFixed(2)}</td>
+                        <td>${amountDue.toFixed(2)}</td>
+                        <td><span class="inline-block px-2 py-1 text-xs font-semibold rounded-full ${statusClass}">${statusText}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-secondary px-2 py-1 mr-1 edit-invoice-btn" data-id="${inv.id}" data-type="${type}"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-sm btn-danger px-2 py-1 delete-invoice-btn" data-id="${inv.id}" data-type="${type}"><i class="fas fa-trash"></i></button>
+                            <button class="btn btn-sm btn-info px-2 py-1 print-invoice-btn" data-id="${inv.id}" data-type="${type}"><i class="fas fa-print"></i></button>
+                        </td>
+                    `;
+                    row.innerHTML = rowHTML;
+                    tableBody.appendChild(row);
+                });
+                addInvoiceActionListeners(tableBody);
+            } else {
+                tableBody.innerHTML = `<tr><td colspan="${colCount}" class="text-center text-gray-500 py-4">لا توجد فواتير لعرضها.</td></tr>`;
+            }
+        }
+
+        // --- Add/Edit Invoice --- 
+        salesInvoiceForm.addEventListener("submit", (e) => handleInvoiceFormSubmit(e, "sales"));
+        purchaseInvoiceForm.addEventListener("submit", (e) => handleInvoiceFormSubmit(e, "purchase"));
+
+        function handleInvoiceFormSubmit(e, type) {
+            e.preventDefault();
+            const form = e.target;
+            const id = form.querySelector("input[type=\"hidden\"]").value;
+            const itemsTableBody = (type === "sales") ? salesItemsTableBody : purchaseItemsTableBody;
+            const items = [];
+            let itemsValid = true;
+
+            itemsTableBody.querySelectorAll("tr").forEach(row => {
+                 const chickTypeId = row.querySelector(".chick-type-select").value;
+                 const quantity = parseFloat(row.querySelector(".item-quantity").value);
+                 const price = parseFloat(row.querySelector(".item-price").value);
+                 if (!chickTypeId || isNaN(quantity) || quantity <= 0 || isNaN(price) || price < 0) {
+                     itemsValid = false;
+                 }
+                 items.push({
+                     ChickTypeId: chickTypeId,
+                     quantity: quantity,
+                     price: price,
+                     notes: row.querySelector(".item-notes input").value
+                 });
+            });
+
+            if (!itemsValid || items.length === 0) {
+                alert("يرجى التأكد من إدخال بيانات صحيحة لجميع بنود الفاتورة (نوع الكتكوت، كمية موجبة، سعر موجب أو صفر).");
+                return;
+            }
+
+            let data = {
+                date: form.querySelector(`input[id^="${type}-invoice-date"]`).value,
+                EmployeeId: form.querySelector(`select[id^="${type}-employee-id"]`).value || null,
+                status: form.querySelector(`select[id^="${type}-invoice-status"]`).value,
+                amountPaid: parseFloat(form.querySelector(`input[id^="${type}-amount-paid"]`).value) || 0,
+                notes: form.querySelector(`textarea[id^="${type}-invoice-notes"]`).value,
+                items: items
+            };
+
+            if (type === "sales") {
+                data.CustomerId = form.querySelector("#sales-customer-id").value;
+                data.VehicleId = form.querySelector("#sales-vehicle-id").value || null;
+                 if (!data.date || !data.CustomerId) {
+                     alert("يرجى ملء الحقول الإلزامية: التاريخ والعميل.");
+                     return;
+                 }
+                if (id) {
+                    ipcRenderer.send("update-sales-invoice", { id, ...data });
+                } else {
+                    ipcRenderer.send("add-sales-invoice", data);
+                }
+            } else { // Purchase
+                data.invoiceNumber = form.querySelector("#purchase-invoice-number").value; // Supplier's invoice number
+                data.dueDate = form.querySelector("#purchase-due-date").value || null;
+                data.SupplierId = form.querySelector("#purchase-supplier-id").value;
+                 if (!data.date || !data.SupplierId || !data.invoiceNumber) {
+                     alert("يرجى ملء الحقول الإلزامية: رقم فاتورة المورد، التاريخ، والمورد.");
+                     return;
+                 }
+                 if (id) {
+                    ipcRenderer.send("update-purchase-invoice", { id, ...data });
+                } else {
+                    ipcRenderer.send("add-purchase-invoice", data);
+                }
+            }
+        }
+
+        // --- Delete/Edit/Print Invoice Actions --- 
+        function addInvoiceActionListeners(tableBody) {
+            tableBody.querySelectorAll(".edit-invoice-btn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    const id = e.currentTarget.getAttribute("data-id");
+                    const type = e.currentTarget.getAttribute("data-type");
+                    ipcRenderer.send(type === "sales" ? "get-sales-invoice-by-id" : "get-purchase-invoice-by-id", id);
+                });
+            });
+            tableBody.querySelectorAll(".delete-invoice-btn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    const id = e.currentTarget.getAttribute("data-id");
+                    const type = e.currentTarget.getAttribute("data-type");
+                    const typeText = type === "sales" ? "المبيعات" : "المشتريات";
+                    if (confirm(`هل أنت متأكد من حذف فاتورة ${typeText} هذه؟ لا يمكن التراجع عن هذا الإجراء.`)) {
+                        ipcRenderer.send(type === "sales" ? "delete-sales-invoice" : "delete-purchase-invoice", id);
+                    }
+                });
+            });
+             tableBody.querySelectorAll(".print-invoice-btn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    const id = e.currentTarget.getAttribute("data-id");
+                    const type = e.currentTarget.getAttribute("data-type");
+                    ipcRenderer.send(type === "sales" ? "print-sales-invoice" : "print-purchase-invoice", id);
+                });
+            });
+        }
+
+        ipcRenderer.on("sales-invoice-data-for-edit", (event, data) => {
+            if (data) {
+                openModal(salesInvoiceModal, "تعديل فاتورة مبيعات", true, data, "sales");
+            } else {
+                alert("لم يتم العثور على بيانات فاتورة المبيعات.");
+            }
+        });
+         ipcRenderer.on("purchase-invoice-data-for-edit", (event, data) => {
+            if (data) {
+                openModal(purchaseInvoiceModal, "تعديل فاتورة مشتريات", true, data, "purchase");
+            } else {
+                alert("لم يتم العثور على بيانات فاتورة المشتريات.");
+            }
+        });
+
+        // --- Search/Filter --- 
+        salesSearchBtn.addEventListener("click", () => {
+             const filters = {
+                 query: document.getElementById("sales-search-input").value.trim(),
+                 dateFrom: document.getElementById("sales-filter-date-from").value,
+                 dateTo: document.getElementById("sales-filter-date-to").value,
+                 status: document.getElementById("sales-filter-status").value
+             };
+             loadSalesInvoices(filters);
+        });
+        purchaseSearchBtn.addEventListener("click", () => {
+             const filters = {
+                 query: document.getElementById("purchase-search-input").value.trim(),
+                 dateFrom: document.getElementById("purchase-filter-date-from").value,
+                 dateTo: document.getElementById("purchase-filter-date-to").value,
+                 status: document.getElementById("purchase-filter-status").value
+             };
+             loadPurchaseInvoices(filters);
+        });
+
+        // --- Export --- 
+        document.getElementById("sales-export-excel-btn").addEventListener("click", () => {
+             const filters = { /* get current sales filters */ };
+             ipcRenderer.send("export-sales-invoices-to-excel", filters);
+        });
+        document.getElementById("sales-export-pdf-btn").addEventListener("click", () => {
+             const filters = { /* get current sales filters */ };
+             ipcRenderer.send("export-sales-invoices-to-pdf", filters);
+        });
+         document.getElementById("purchase-export-excel-btn").addEventListener("click", () => {
+             const filters = { /* get current purchase filters */ };
+             ipcRenderer.send("export-purchase-invoices-to-excel", filters);
+        });
+        document.getElementById("purchase-export-pdf-btn").addEventListener("click", () => {
+             const filters = { /* get current purchase filters */ };
+             ipcRenderer.send("export-purchase-invoices-to-pdf", filters);
+        });
+
+        ipcRenderer.on("export-finished", (event, result) => {
+            alert(result.message);
+            if(result.filePath) console.log("File saved to:", result.filePath);
+        });
+         ipcRenderer.on("export-error", (event, error) => {
+            alert(`حدث خطأ أثناء التصدير: ${error}`);
+        });
+
+        // --- Generic Operation Handlers --- 
+        ipcRenderer.on("operation-success", (event, message, type) => {
+            console.log("Operation successful:", message);
+            if (salesInvoiceModal.style.display === "flex") closeModal(salesInvoiceModal);
+            if (purchaseInvoiceModal.style.display === "flex") closeModal(purchaseInvoiceModal);
+
+            // Reload the correct table based on type or active tab
+            const activeTab = document.querySelector(".tab-button.active").getAttribute("data-tab");
+            if (activeTab === "sales-invoices") loadSalesInvoices();
+            if (activeTab === "purchase-invoices") loadPurchaseInvoices();
+
+            // Optionally show success notification
+        });
+        ipcRenderer.on("operation-error", (event, error) => {
+            console.error("Operation failed:", error);
+            alert(`حدث خطأ: ${error.message || error}`);
+        });
+
+        // --- Initial Load --- 
+        document.addEventListener("DOMContentLoaded", () => {
+            setActiveSidebarItem();
+            loadSalesInvoices(); // Load default tab data
+            loadCommonDropdowns("sales"); // Preload dropdowns for the default tab
+        });
+
+    </script>
+</body>
+</html>
+

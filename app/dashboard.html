@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <script src="./js/bridge.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - المهندس للإنتاج الداجني</title>
+    <!-- Include Font Awesome for icons -->
+    <link rel="stylesheet" href="./vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="./styles/tailwind.css">
+    <link rel="stylesheet" href="./styles/main.css">
+    <!-- Include Chart.js -->
+    <script src="./vendor/chart.umd.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <img src="assets/logo.png" alt="شعار المهندس" class="sidebar-logo">
+                <h1 class="sidebar-title">المهندس للإنتاج الداجني</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="sidebar-item active">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>لوحة التحكم</span>
+                </a>
+                <a href="suppliers.html" class="sidebar-item">
+                    <i class="fas fa-truck-loading"></i>
+                    <span>الموردين</span>
+                </a>
+                <a href="customers.html" class="sidebar-item">
+                    <i class="fas fa-users"></i>
+                    <span>العملاء</span>
+                </a>
+                 <a href="chick-prices.html" class="sidebar-item">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>أسعار الكتاكيت</span>
+                </a>
+                <a href="chick-distribution.html" class="sidebar-item">
+                    <i class="fas fa-truck"></i>
+                    <span>توزيع الكتاكيت</span>
+                </a>
+                 <a href="invoices.html" class="sidebar-item">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>الفواتير</span>
+                </a>
+                 <a href="expenses.html" class="sidebar-item">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>المصروفات</span>
+                </a>
+                <a href="bank-accounts.html" class="sidebar-item">
+                    <i class="fas fa-university"></i>
+                    <span>الحسابات البنكية</span>
+                </a>
+                <a href="vehicles.html" class="sidebar-item">
+                    <i class="fas fa-car"></i>
+                    <span>السيارات والأصول</span>
+                </a>
+                <a href="employees.html" class="sidebar-item">
+                    <i class="fas fa-users-cog"></i>
+                    <span>الموظفين</span>
+                </a>
+                 <a href="reports.html" class="sidebar-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>التقارير</span>
+                </a>
+                 <a href="complaints.html" class="sidebar-item">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>الشكاوى والمقترحات</span>
+                </a>
+                 <a href="supplier-evaluation.html" class="sidebar-item">
+                    <i class="fas fa-star"></i>
+                    <span>تقييم الموردين</span>
+                </a>
+                 <a href="notifications.html" class="sidebar-item">
+                    <i class="fas fa-bell"></i>
+                    <span>الإشعارات</span>
+                </a>
+                <a href="settings.html" class="sidebar-item">
+                    <i class="fas fa-cog"></i>
+                    <span>الإعدادات</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                تم تطويره بواسطة يوسف جاد<br>
+                للدعم: 01145849279
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content-wrapper">
+            <!-- Header -->
+            <header class="header">
+                <h2 class="header-title">لوحة التحكم</h2>
+                <div class="user-info">
+                    <span id="user-fullname">اسم المستخدم</span>
+                    <button id="logout-button" class="btn btn-logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>تسجيل الخروج</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="content-container">
+                <!-- Statistics Cards -->
+                <div class="dashboard-grid">
+                    <div class="card stat-card">
+                        <div class="stat-icon bg-blue"><i class="fas fa-dollar-sign"></i></div>
+                        <div class="stat-info">
+                            <h4 id="daily-price">0.00 جنيه</h4>
+                            <p>السعر اليومي (كتكوت أبيض)</p>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-icon bg-green"><i class="fas fa-file-invoice-dollar"></i></div>
+                        <div class="stat-info">
+                            <h4 id="total-sales">0.00 جنيه</h4>
+                            <p>إجمالي المبيعات (الشهر الحالي)</p>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-icon bg-yellow"><i class="fas fa-money-bill-wave"></i></div>
+                        <div class="stat-info">
+                            <h4 id="total-expenses">0.00 جنيه</h4>
+                            <p>إجمالي المصروفات (الشهر الحالي)</p>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-icon bg-red"><i class="fas fa-exclamation-triangle"></i></div>
+                        <div class="stat-info">
+                            <h4 id="pending-payments">0.00 جنيه</h4>
+                            <p>مديونيات العملاء المستحقة</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+                    <div class="card">
+                        <h3 class="card-title mb-4">اتجاه أسعار الكتاكيت (آخر 30 يوم)</h3>
+                        <div class="chart-container" style="height: 300px;">
+                            <canvas id="priceTrendChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3 class="card-title mb-4">المبيعات الشهرية (آخر 6 أشهر)</h3>
+                        <div class="chart-container" style="height: 300px;">
+                            <canvas id="monthlySalesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                 <!-- Quick Actions or Recent Activity -->
+                 <div class="card mt-6">
+                     <h3 class="card-title mb-4">أحدث الأنشطة</h3>
+                     <ul id="recent-activity-list" class="list-none">
+                         <li class="border-b border-gray-200 py-2 text-gray-600">لا توجد أنشطة حديثة.</li>
+                         <!-- Activity items will be added here dynamically -->
+                     </ul>
+                 </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // --- User Info --- 
+            const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+            if (currentUser && currentUser.fullName) {
+                document.getElementById("user-fullname").textContent = currentUser.fullName;
+            } else {
+                 document.getElementById("user-fullname").textContent = "مستخدم"; // Default
+            }
+
+            // --- Logout --- 
+            const logoutButton = document.getElementById("logout-button");
+            logoutButton.addEventListener("click", () => {
+                sessionStorage.removeItem("currentUser");
+                ipcRenderer.send("logout"); // Notify main process if needed
+                window.location.href = "login.html";
+            });
+
+            // --- Sidebar Active State --- 
+            const currentPath = window.location.pathname.split("/").pop();
+            const sidebarItems = document.querySelectorAll(".sidebar-item");
+            sidebarItems.forEach(item => {
+                item.classList.remove("active");
+                if (item.getAttribute("href") === currentPath) {
+                    item.classList.add("active");
+                }
+                 // Add click listener to change active state and potentially navigate
+                 item.addEventListener("click", function(e) {
+                    // Prevent default if it's just for state change, 
+                    // or let it navigate if href is set correctly
+                    // e.preventDefault(); 
+                    sidebarItems.forEach(i => i.classList.remove("active"));
+                    this.classList.add("active");
+                    // Optional: Add navigation logic here if not using href directly
+                    // window.location.href = this.getAttribute("href");
+                });
+            });
+
+            // --- Fetch Dashboard Data --- 
+            ipcRenderer.send("get-dashboard-data");
+
+            ipcRenderer.on("dashboard-data-response", (event, data) => {
+                if (data) {
+                    document.getElementById("daily-price").textContent = `${data.dailyPrice || '0.00'} جنيه`;
+                    document.getElementById("total-sales").textContent = `${data.totalSales || '0.00'} جنيه`;
+                    document.getElementById("total-expenses").textContent = `${data.totalExpenses || '0.00'} جنيه`;
+                    document.getElementById("pending-payments").textContent = `${data.pendingPayments || '0.00'} جنيه`;
+                    
+                    // Update recent activity (example)
+                    const activityList = document.getElementById("recent-activity-list");
+                    activityList.innerHTML = ""; // Clear placeholder
+                    if (data.recentActivity && data.recentActivity.length > 0) {
+                        data.recentActivity.forEach(activity => {
+                            const li = document.createElement("li");
+                            li.className = "border-b border-gray-200 py-2 flex justify-between items-center";
+                            li.innerHTML = `<span>${activity.description}</span><span class="text-sm text-gray-500">${activity.time}</span>`;
+                            activityList.appendChild(li);
+                        });
+                    } else {
+                         activityList.innerHTML = '<li class="border-b border-gray-200 py-2 text-gray-600">لا توجد أنشطة حديثة.</li>';
+                    }
+
+                    // Update charts
+                    updatePriceTrendChart(data.priceTrendData);
+                    updateMonthlySalesChart(data.monthlySalesData);
+                }
+            });
+
+            // --- Chart Initialization --- 
+            const priceTrendCtx = document.getElementById("priceTrendChart").getContext("2d");
+            const monthlySalesCtx = document.getElementById("monthlySalesChart").getContext("2d");
+
+            let priceTrendChart, monthlySalesChart;
+
+            function updatePriceTrendChart(chartData) {
+                if (!chartData) return;
+                if (priceTrendChart) {
+                    priceTrendChart.destroy();
+                }
+                priceTrendChart = new Chart(priceTrendCtx, {
+                    type: 'line',
+                    data: {
+                        labels: chartData.labels, // Expecting an array of dates/labels
+                        datasets: [{
+                            label: 'سعر الكتكوت',
+                            data: chartData.prices, // Expecting an array of prices
+                            borderColor: 'var(--primary-color)',
+                            backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.3,
+                            fill: true
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                });
+            }
+
+            function updateMonthlySalesChart(chartData) {
+                 if (!chartData) return;
+                 if (monthlySalesChart) {
+                    monthlySalesChart.destroy();
+                }
+                monthlySalesChart = new Chart(monthlySalesCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: chartData.labels, // Expecting an array of month names
+                        datasets: [{
+                            label: 'المبيعات',
+                            data: chartData.sales, // Expecting an array of sales amounts
+                            backgroundColor: 'var(--primary-color)',
+                            borderRadius: 4
+                        }]
+                    },
+                     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+                });
+            }
+
+            // Initial chart rendering with placeholder data if needed
+            updatePriceTrendChart({ labels: [], prices: [] }); 
+            updateMonthlySalesChart({ labels: [], sales: [] });
+
+        });
+    </script>
+</body>
+</html>
+

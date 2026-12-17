@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <script src="./js/bridge.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة المصروفات - المهندس للإنتاج الداجني</title>
+    <!-- Include Font Awesome for icons -->
+    <link rel="stylesheet" href="./vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="./styles/tailwind.css">
+    <link rel="stylesheet" href="./styles/main.css">
+    <!-- Include Chart.js -->
+    <script src="./vendor/chart.umd.js"></script>
+    <style>
+        /* Custom styles for tabs if needed */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+        .tab-button {
+            padding: 0.8rem 1.5rem;
+            cursor: pointer;
+            border: none;
+            background-color: transparent;
+            color: var(--text-light);
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+        }
+        .tab-button.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .summary-card {
+            background-color: var(--background-alt);
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+        }
+        .summary-title {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+        .summary-value {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .chart-container {
+            height: 300px;
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <img src="assets/logo.png" alt="شعار المهندس" class="sidebar-logo">
+                <h1 class="sidebar-title">المهندس للإنتاج الداجني</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="sidebar-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>لوحة التحكم</span>
+                </a>
+                <a href="suppliers.html" class="sidebar-item">
+                    <i class="fas fa-truck-loading"></i>
+                    <span>الموردين</span>
+                </a>
+                <a href="customers.html" class="sidebar-item">
+                    <i class="fas fa-users"></i>
+                    <span>العملاء</span>
+                </a>
+                 <a href="chick-prices.html" class="sidebar-item">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>أسعار الكتاكيت</span>
+                </a>
+                <a href="chick-distribution.html" class="sidebar-item">
+                    <i class="fas fa-truck"></i>
+                    <span>توزيع الكتاكيت</span>
+                </a>
+                 <a href="invoices.html" class="sidebar-item">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>الفواتير</span>
+                </a>
+                 <a href="expenses.html" class="sidebar-item active"> <!-- Active item -->
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>المصروفات</span>
+                </a>
+                <a href="bank-accounts.html" class="sidebar-item">
+                    <i class="fas fa-university"></i>
+                    <span>الحسابات البنكية</span>
+                </a>
+                <a href="vehicles.html" class="sidebar-item">
+                    <i class="fas fa-car"></i>
+                    <span>السيارات والأصول</span>
+                </a>
+                <a href="employees.html" class="sidebar-item">
+                    <i class="fas fa-users-cog"></i>
+                    <span>الموظفين</span>
+                </a>
+                 <a href="reports.html" class="sidebar-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>التقارير</span>
+                </a>
+                 <a href="complaints.html" class="sidebar-item">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>الشكاوى والمقترحات</span>
+                </a>
+                 <a href="supplier-evaluation.html" class="sidebar-item">
+                    <i class="fas fa-star"></i>
+                    <span>تقييم الموردين</span>
+                </a>
+                 <a href="notifications.html" class="sidebar-item">
+                    <i class="fas fa-bell"></i>
+                    <span>الإشعارات</span>
+                </a>
+                <a href="settings.html" class="sidebar-item">
+                    <i class="fas fa-cog"></i>
+                    <span>الإعدادات</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                تم تطويره بواسطة يوسف جاد<br>
+                للدعم: 01145849279
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content-wrapper">
+            <!-- Header -->
+            <header class="header">
+                <h2 class="header-title">إدارة المصروفات</h2>
+                <div class="user-info">
+                    <span id="user-fullname">اسم المستخدم</span>
+                    <button id="logout-button" class="btn btn-logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>تسجيل الخروج</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="content-container">
+                <!-- Tabs Navigation -->
+                <div class="tabs">
+                    <button class="tab-button active" data-tab="expenses-list">قائمة المصروفات</button>
+                    <button class="tab-button" data-tab="expense-categories">بنود المصروفات</button>
+                    <button class="tab-button" data-tab="expense-summary">ملخص المصروفات</button>
+                </div>
+
+                <!-- Tab Content: Expenses List -->
+                <div id="expenses-list" class="tab-content active">
+                    <div class="page-header flex justify-between items-center mb-4">
+                        <h3 class="page-title text-xl">قائمة المصروفات</h3>
+                        <button id="add-expense-modal-btn" class="btn btn-primary">
+                            <i class="fas fa-plus"></i>
+                            <span>إضافة مصروف</span>
+                        </button>
+                    </div>
+
+                    <!-- Search and Filter Bar -->
+                    <div class="card mb-4">
+                        <div class="flex flex-wrap gap-4 items-center">
+                            <div class="flex-grow relative">
+                                <input type="text" id="search-input" class="form-control pr-10" placeholder="بحث بالوصف أو البند...">
+                                <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                            </div>
+                             <div class="form-group">
+                                <label for="filter-category" class="form-label">بند المصروف</label>
+                                <select id="filter-category" class="form-control">
+                                    <option value="">الكل</option>
+                                    <!-- Categories loaded dynamically -->
+                                </select>
+                            </div>
+                             <div class="form-group">
+                                <label for="filter-date-from" class="form-label">من تاريخ</label>
+                                <input type="date" id="filter-date-from" class="form-control">
+                            </div>
+                             <div class="form-group">
+                                <label for="filter-date-to" class="form-label">إلى تاريخ</label>
+                                <input type="date" id="filter-date-to" class="form-control">
+                            </div>
+                            <button id="search-btn" class="btn btn-secondary self-end mb-3">
+                                <i class="fas fa-filter"></i>
+                                <span>تصفية</span>
+                            </button>
+                            <button id="export-excel-btn" class="btn btn-secondary bg-green-600 hover:bg-green-700 text-white self-end mb-3">
+                                <i class="fas fa-file-excel"></i>
+                                <span>تصدير Excel</span>
+                            </button>
+                            <button id="export-pdf-btn" class="btn btn-secondary bg-red-600 hover:bg-red-700 text-white self-end mb-3">
+                                <i class="fas fa-file-pdf"></i>
+                                <span>تصدير PDF</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Expenses Table -->
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>التاريخ</th>
+                                    <th>بند المصروف</th>
+                                    <th>الوصف</th>
+                                    <th>المبلغ</th>
+                                    <th>الحساب البنكي</th>
+                                    <th>الموظف</th>
+                                    <th>مرفق</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expenses-table-body">
+                                <!-- Data will be loaded here -->
+                                <tr><td colspan="8" class="text-center text-gray-500 py-4">جاري تحميل البيانات...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                     <!-- Pagination (Optional) -->
+                     <div id="pagination-controls" class="flex justify-center mt-4">
+                         <!-- Pagination buttons will be added here -->
+                     </div>
+                </div>
+
+                <!-- Tab Content: Expense Categories -->
+                <div id="expense-categories" class="tab-content">
+                    <div class="page-header flex justify-between items-center mb-4">
+                        <h3 class="page-title text-xl">بنود المصروفات</h3>
+                        <button id="add-category-modal-btn" class="btn btn-primary">
+                            <i class="fas fa-plus"></i>
+                            <span>إضافة بند جديد</span>
+                        </button>
+                    </div>
+                     <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>اسم البند</th>
+                                    <th>الوصف</th>
+                                    <th>الحالة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="categories-table-body">
+                                <!-- Data will be loaded here -->
+                                <tr><td colspan="4" class="text-center text-gray-500 py-4">جاري تحميل البيانات...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab Content: Expense Summary -->
+                <div id="expense-summary" class="tab-content">
+                    <h3 class="page-title text-xl mb-4">ملخص المصروفات</h3>
+                    <!-- Summary Cards -->
+                    <div class="summary-grid">
+                        <div class="summary-card">
+                            <div class="summary-title">إجمالي المصروفات (الشهر الحالي)</div>
+                            <div class="summary-value" id="summary-total-month">0.00 جنيه</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-title">إجمالي المصروفات (العام الحالي)</div>
+                            <div class="summary-value" id="summary-total-year">0.00 جنيه</div>
+                        </div>
+                         <div class="summary-card">
+                            <div class="summary-title">أعلى بند مصروف (الشهر)</div>
+                            <div class="summary-value" id="summary-top-category">-</div>
+                        </div>
+                         <div class="summary-card">
+                            <div class="summary-title">عدد المصروفات (الشهر)</div>
+                            <div class="summary-value" id="summary-count-month">0</div>
+                        </div>
+                    </div>
+                    <!-- Charts -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="card">
+                            <h4 class="card-title mb-4">المصروفات الشهرية (آخر 6 أشهر)</h4>
+                            <div class="chart-container">
+                                <canvas id="monthlyExpensesChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <h4 class="card-title mb-4">توزيع المصروفات حسب البند (الشهر الحالي)</h4>
+                            <div class="chart-container">
+                                <canvas id="categoryExpensesChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Add/Edit Expense Modal -->
+    <div id="expense-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center" style="display: none; z-index: 100;">
+        <div class="card w-full max-w-2xl mx-auto">
+            <div class="card-header flex justify-between items-center">
+                <h4 id="expense-modal-title" class="card-title">إضافة مصروف</h4>
+                <button class="close-modal-btn text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="expense-form">
+                    <input type="hidden" id="expense-id">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div class="form-group">
+                            <label for="expense-date" class="form-label">التاريخ <span class="text-red-500">*</span></label>
+                            <input type="date" id="expense-date" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="expense-category-id" class="form-label">بند المصروف <span class="text-red-500">*</span></label>
+                            <select id="expense-category-id" class="form-control" required>
+                                <option value="">اختر البند...</option>
+                                <!-- Options loaded dynamically -->
+                            </select>
+                        </div>
+                        <div class="form-group md:col-span-2">
+                            <label for="expense-description" class="form-label">الوصف <span class="text-red-500">*</span></label>
+                            <input type="text" id="expense-description" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="expense-amount" class="form-label">المبلغ <span class="text-red-500">*</span></label>
+                            <input type="number" step="0.01" id="expense-amount" class="form-control" required>
+                        </div>
+                         <div class="form-group">
+                            <label for="expense-bank-account-id" class="form-label">الحساب البنكي (المدفوع منه)</label>
+                            <select id="expense-bank-account-id" class="form-control">
+                                <option value="">نقدي / غير محدد</option>
+                                <!-- Options loaded dynamically -->
+                            </select>
+                        </div>
+                         <div class="form-group">
+                            <label for="expense-employee-id" class="form-label">الموظف المسؤول</label>
+                            <select id="expense-employee-id" class="form-control">
+                                <option value="">اختر الموظف...</option>
+                                <!-- Options loaded dynamically -->
+                            </select>
+                        </div>
+                         <div class="form-group">
+                            <label for="expense-attachment" class="form-label">مرفق (فاتورة/إيصال)</label>
+                            <input type="file" id="expense-attachment" class="form-control">
+                            <span id="attachment-display" class="text-sm text-gray-500 mt-1 block"></span>
+                        </div>
+                    </div>
+                     <div class="form-group mb-4">
+                        <label for="expense-notes" class="form-label">ملاحظات إضافية</label>
+                        <textarea id="expense-notes" class="form-control" rows="2"></textarea>
+                    </div>
+
+                    <div class="modal-footer mt-4 flex justify-end gap-2">
+                        <button type="button" class="btn btn-secondary bg-gray-300 text-gray-800 hover:bg-gray-400 cancel-modal-btn">إلغاء</button>
+                        <button type="submit" id="save-expense-btn" class="btn btn-primary">حفظ المصروف</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+     <!-- Add/Edit Expense Category Modal -->
+    <div id="category-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center" style="display: none; z-index: 100;">
+        <div class="card w-full max-w-lg mx-auto">
+            <div class="card-header flex justify-between items-center">
+                <h4 id="category-modal-title" class="card-title">إضافة بند مصروف</h4>
+                <button class="close-modal-btn text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="category-form">
+                    <input type="hidden" id="category-id">
+                    <div class="form-group">
+                        <label for="category-name" class="form-label">اسم البند <span class="text-red-500">*</span></label>
+                        <input type="text" id="category-name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="category-description" class="form-label">الوصف</label>
+                        <textarea id="category-description" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="category-active" class="form-label">الحالة</label>
+                        <select id="category-active" class="form-control">
+                            <option value="true" selected>نشط</option>
+                            <option value="false">غير نشط</option>
+                        </select>
+                    </div>
+                    <div class="modal-footer mt-4 flex justify-end gap-2">
+                        <button type="button" class="btn btn-secondary bg-gray-300 text-gray-800 hover:bg-gray-400 cancel-modal-btn">إلغاء</button>
+                        <button type="submit" id="save-category-btn" class="btn btn-primary">حفظ البند</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Global Variables & Elements --- 
+        const logoutButton = document.getElementById("logout-button");
+        const userFullNameSpan = document.getElementById("user-fullname");
+        const tabs = document.querySelectorAll(".tab-button");
+        const tabContents = document.querySelectorAll(".tab-content");
+
+        // Expense List Elements
+        const addExpenseModalBtn = document.getElementById("add-expense-modal-btn");
+        const expenseModal = document.getElementById("expense-modal");
+        const expenseForm = document.getElementById("expense-form");
+        const expensesTableBody = document.getElementById("expenses-table-body");
+        const expenseCategoryIdSelect = document.getElementById("expense-category-id");
+        const expenseBankAccountIdSelect = document.getElementById("expense-bank-account-id");
+        const expenseEmployeeIdSelect = document.getElementById("expense-employee-id");
+        const expenseAttachmentInput = document.getElementById("expense-attachment");
+        const attachmentDisplay = document.getElementById("attachment-display");
+        const searchBtn = document.getElementById("search-btn");
+        const filterCategorySelect = document.getElementById("filter-category");
+
+        // Category Elements
+        const addCategoryModalBtn = document.getElementById("add-category-modal-btn");
+        const categoryModal = document.getElementById("category-modal");
+        const categoryForm = document.getElementById("category-form");
+        const categoriesTableBody = document.getElementById("categories-table-body");
+
+        // Summary Elements
+        const summaryTotalMonth = document.getElementById("summary-total-month");
+        const summaryTotalYear = document.getElementById("summary-total-year");
+        const summaryTopCategory = document.getElementById("summary-top-category");
+        const summaryCountMonth = document.getElementById("summary-count-month");
+        const monthlyChartCtx = document.getElementById("monthlyExpensesChart")?.getContext("2d");
+        const categoryChartCtx = document.getElementById("categoryExpensesChart")?.getContext("2d");
+        let monthlyChart, categoryChart;
+
+        // --- Load User Info --- 
+        const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+        if (currentUser && currentUser.fullName) {
+            userFullNameSpan.textContent = currentUser.fullName;
+        } else {
+            userFullNameSpan.textContent = "مستخدم"; // Default
+        }
+
+        // --- Logout --- 
+        logoutButton.addEventListener("click", () => {
+            sessionStorage.removeItem("currentUser");
+            ipcRenderer.send("logout");
+            window.location.href = "login.html";
+        });
+
+        // --- Sidebar Active State --- 
+        setActiveSidebarItem();
+        function setActiveSidebarItem() {
+            const currentPath = window.location.pathname.split("/").pop();
+            document.querySelectorAll(".sidebar-item").forEach(item => {
+                item.classList.toggle("active", item.getAttribute("href") === currentPath);
+            });
+        }
+
+        // --- Tab Handling --- 
+        tabs.forEach(tab => {
+            tab.addEventListener("click", () => {
+                tabs.forEach(t => t.classList.remove("active"));
+                tab.classList.add("active");
+                const targetTab = tab.getAttribute("data-tab");
+                tabContents.forEach(content => {
+                    content.classList.toggle("active", content.id === targetTab);
+                });
+                // Load data for the activated tab
+                if (targetTab === "expenses-list") loadExpenses();
+                if (targetTab === "expense-categories") loadExpenseCategories();
+                if (targetTab === "expense-summary") loadExpenseSummary();
+            });
+        });
+
+        // --- Modal Handling (Generic) --- 
+        function openModal(modalElement, title, editMode = false, data = null) {
+            const form = modalElement.querySelector("form");
+            form.reset();
+            modalElement.querySelector(".card-title").textContent = title;
+            form.querySelector("input[type=\"hidden\"]").value = ""; // Clear ID
+            attachmentDisplay.textContent = ""; // Clear attachment display
+            expenseAttachmentInput.value = ""; // Clear file input
+
+            // Load necessary dropdowns before populating
+            if (modalElement.id === "expense-modal") {
+                loadDropdownData();
+            }
+
+            if (editMode && data) {
+                form.querySelector("input[type=\"hidden\"]").value = data.id;
+                if (modalElement.id === "expense-modal") {
+                    document.getElementById("expense-date").value = data.date ? data.date.split("T")[0] : "";
+                    document.getElementById("expense-category-id").value = data.ExpenseCategoryId || "";
+                    document.getElementById("expense-description").value = data.description || "";
+                    document.getElementById("expense-amount").value = data.amount || "";
+                    document.getElementById("expense-bank-account-id").value = data.BankAccountId || "";
+                    document.getElementById("expense-employee-id").value = data.EmployeeId || "";
+                    document.getElementById("expense-notes").value = data.notes || "";
+                    if (data.attachmentPath) {
+                        attachmentDisplay.textContent = `المرفق الحالي: ${data.attachmentPath.split("/").pop()}`;
+                    }
+                } else if (modalElement.id === "category-modal") {
+                    document.getElementById("category-name").value = data.name || "";
+                    document.getElementById("category-description").value = data.description || "";
+                    document.getElementById("category-active").value = data.active ? "true" : "false";
+                }
+            } else {
+                 // Set default date for new expense
+                 if (modalElement.id === "expense-modal") {
+                     document.getElementById("expense-date").valueAsDate = new Date();
+                 }
+            }
+            modalElement.style.display = "flex";
+        }
+
+        function closeModal(modalElement) {
+            modalElement.style.display = "none";
+        }
+
+        // Setup modal triggers and close buttons
+        addExpenseModalBtn.addEventListener("click", () => openModal(expenseModal, "إضافة مصروف"));
+        addCategoryModalBtn.addEventListener("click", () => openModal(categoryModal, "إضافة بند مصروف"));
+
+        [expenseModal, categoryModal].forEach(modal => {
+            modal.querySelectorAll(".close-modal-btn, .cancel-modal-btn").forEach(btn => {
+                btn.addEventListener("click", () => closeModal(modal));
+            });
+            modal.addEventListener("click", (event) => {
+                if (event.target === modal) closeModal(modal);
+            });
+        });
+
+        // --- Load Dropdown Data --- 
+        function loadDropdownData() {
+            ipcRenderer.send("get-active-expense-categories");
+            ipcRenderer.send("get-active-bank-accounts");
+            ipcRenderer.send("get-active-employees");
+        }
+
+        ipcRenderer.on("active-expense-categories-data", (event, categories) => {
+            populateDropdown(expenseCategoryIdSelect, categories);
+            populateDropdown(filterCategorySelect, categories, false, "name", true); // For filter
+        });
+        ipcRenderer.on("active-bank-accounts-data", (event, accounts) => {
+            populateDropdown(expenseBankAccountIdSelect, accounts, false, "accountName");
+        });
+        ipcRenderer.on("active-employees-data", (event, employees) => {
+            populateDropdown(expenseEmployeeIdSelect, employees, false, "fullName");
+        });
+
+        function populateDropdown(selectElement, data, addOptional = false, nameField = "name", addAllOption = false) {
+            const currentValue = selectElement.value; // Preserve selection
+            selectElement.innerHTML = ""; // Clear
+            if (addAllOption) {
+                 selectElement.innerHTML += `<option value="">الكل</option>`;
+            }
+             else if (!selectElement.required) { // Add default empty option if not required
+                 selectElement.innerHTML += `<option value="">${selectElement.id.includes("bank") ? "نقدي / غير محدد" : "اختر..."}</option>`;
+            }
+            if (addOptional) {
+                 selectElement.innerHTML += `<option value="">-- لا يوجد --</option>`;
+            }
+            if (data && data.length > 0) {
+                data.forEach(item => {
+                    selectElement.innerHTML += `<option value="${item.id}">${item[nameField]}</option>`;
+                });
+            }
+            selectElement.value = currentValue; // Restore selection
+        }
+
+        // --- Load Expenses --- 
+        function loadExpenses(filters = {}) {
+            ipcRenderer.send("get-expenses", filters);
+        }
+
+        ipcRenderer.on("expenses-data", (event, expenses) => {
+            expensesTableBody.innerHTML = "";
+            if (expenses && expenses.length > 0) {
+                expenses.forEach(exp => {
+                    const row = document.createElement("tr");
+                    const formattedDate = exp.date ? new Date(exp.date).toLocaleDateString("ar-EG") : "-";
+                    const attachmentLink = exp.attachmentPath
+                        ? `<a href="#" class="text-blue-500 hover:underline view-attachment-btn" data-path="${exp.attachmentPath}"><i class="fas fa-paperclip"></i> عرض</a>`
+                        : "-";
+                    row.innerHTML = `
+                        <td>${formattedDate}</td>
+                        <td>${exp.ExpenseCategory?.name || "-"}</td>
+                        <td>${exp.description}</td>
+                        <td>${parseFloat(exp.amount || 0).toFixed(2)}</td>
+                        <td>${exp.BankAccount?.accountName || "نقدي"}</td>
+                        <td>${exp.Employee?.fullName || "-"}</td>
+                        <td>${attachmentLink}</td>
+                        <td>
+                            <button class="btn btn-sm btn-secondary px-2 py-1 mr-1 edit-expense-btn" data-id="${exp.id}"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-sm btn-danger px-2 py-1 delete-expense-btn" data-id="${exp.id}"><i class="fas fa-trash"></i></button>
+                        </td>
+                    `;
+                    expensesTableBody.appendChild(row);
+                });
+                addExpenseActionListeners();
+            } else {
+                expensesTableBody.innerHTML = `<tr><td colspan="8" class="text-center text-gray-500 py-4">لا توجد مصروفات مسجلة.</td></tr>`;
+            }
+        });
+
+        // --- Add/Edit Expense --- 
+        expenseForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const id = document.getElementById("expense-id").value;
+            const attachmentFile = expenseAttachmentInput.files[0];
+            const data = {
+                date: document.getElementById("expense-date").value,
+                ExpenseCategoryId: document.getElementById("expense-category-id").value,
+                description: document.getElementById("expense-description").value,
+                amount: parseFloat(document.getElementById("expense-amount").value),
+                BankAccountId: document.getElementById("expense-bank-account-id").value || null,
+                EmployeeId: document.getElementById("expense-employee-id").value || null,
+                notes: document.getElementById("expense-notes").value,
+                attachment: attachmentFile ? { path: attachmentFile.path, name: attachmentFile.name } : null
+            };
+
+            if (!data.date || !data.ExpenseCategoryId || !data.description || isNaN(data.amount) || data.amount <= 0) {
+                alert("يرجى ملء الحقول الإلزامية: التاريخ، بند المصروف، الوصف، ومبلغ صحيح.");
+                return;
+            }
+
+            if (id) {
+                ipcRenderer.send("update-expense", { id, ...data });
+            } else {
+                ipcRenderer.send("add-expense", data);
+            }
+        });
+
+        // --- Delete/Edit/View Attachment Expense --- 
+        function addExpenseActionListeners() {
+            expensesTableBody.querySelectorAll(".edit-expense-btn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    const id = e.currentTarget.getAttribute("data-id");
+                    ipcRenderer.send("get-expense-by-id", id);
+                });
+            });
+            expensesTableBody.querySelectorAll(".delete-expense-btn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    const id = e.currentTarget.getAttribute("data-id");
+                    if (confirm("هل أنت متأكد من حذف هذا المصروف؟")) {
+                        ipcRenderer.send("delete-expense", id);
+                    }
+                });
+            });
+             expensesTableBody.querySelectorAll(".view-attachment-btn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    const path = e.currentTarget.getAttribute("data-path");
+                    ipcRenderer.send("open-file", path);
+                });
+            });
+        }
+
+        ipcRenderer.on("expense-data-for-edit", (event, data) => {
+            if (data) {
+                openModal(expenseModal, "تعديل مصروف", true, data);
+            } else {
+                alert("لم يتم العثور على بيانات المصروف.");
+            }
+        });
+
+        // --- Load Expense Categories --- 
+        function loadExpenseCategories() {
+            ipcRenderer.send("get-expense-categories");
+        }
+
+        ipcRenderer.on("expense-categories-data", (event, categories) => {
+            categoriesTableBody.innerHTML = "";
+            if (categories && categories.length > 0) {
+                categories.forEach(cat => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                        <td>${cat.name}</td>
+                        <td>${cat.description || "-"}</td>
+                        <td>
+                             <span class="inline-block px-2 py-1 text-xs font-semibold rounded-full ${cat.active ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}">
+                                ${cat.active ? "نشط" : "غير نشط"}
+                            </span>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-secondary px-2 py-1 mr-1 edit-category-btn" data-id="${cat.id}"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-sm btn-danger px-2 py-1 delete-category-btn" data-id="${cat.id}"><i class="fas fa-trash"></i></button>
+                        </td>
+                    `;
+                    categoriesTableBody.appendChild(row);
+                });
+                addCategoryActionListeners();
+            } else {
+                categoriesTableBody.innerHTML = `<tr><td colspan="4" class="text-center text-gray-500 py-4">لا توجد بنود مصروفات معرفة.</td></tr>`;
+            }
+        });
+
+        // --- Add/Edit Expense Category --- 
+        categoryForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const id = document.getElementById("category-id").value;
+            const data = {
+                name: document.getElementById("category-name").value,
+                description: document.getElementById("category-description").value,
+                active: document.getElementById("category-active").value === "true"
+            };
+            if (!data.name) {
+                 alert("يرجى إدخال اسم البند.");
+                 return;
+            }
+            if (id) {
+                ipcRenderer.send("update-expense-category", { id, ...data });
+            } else {
+                ipcRenderer.send("add-expense-category", data);
+            }
+        });
+
+        // --- Delete/Edit Expense Category --- 
+        function addCategoryActionListeners() {
+            categoriesTableBody.querySelectorAll(".edit-category-btn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    const id = e.currentTarget.getAttribute("data-id");
+                    ipcRenderer.send("get-expense-category-by-id", id);
+                });
+            });
+            categoriesTableBody.querySelectorAll(".delete-category-btn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    const id = e.currentTarget.getAttribute("data-id");
+                    if (confirm("هل أنت متأكد من حذف بند المصروف هذا؟")) {
+                        ipcRenderer.send("delete-expense-category", id);
+                    }
+                });
+            });
+        }
+
+        ipcRenderer.on("expense-category-data-for-edit", (event, data) => {
+            if (data) {
+                openModal(categoryModal, "تعديل بند مصروف", true, data);
+            } else {
+                alert("لم يتم العثور على بيانات البند.");
+            }
+        });
+
+        // --- Load Expense Summary --- 
+        function loadExpenseSummary() {
+            ipcRenderer.send("get-expense-summary");
+        }
+
+        ipcRenderer.on("expense-summary-data", (event, summary) => {
+            if (!summary) return;
+            summaryTotalMonth.textContent = `${parseFloat(summary.totalMonth || 0).toFixed(2)} جنيه`;
+            summaryTotalYear.textContent = `${parseFloat(summary.totalYear || 0).toFixed(2)} جنيه`;
+            summaryTopCategory.textContent = summary.topCategoryMonth || "-";
+            summaryCountMonth.textContent = summary.countMonth || 0;
+
+            // Update Monthly Chart
+            if (monthlyChart) monthlyChart.destroy();
+            if (summary.monthlyExpenses && monthlyChartCtx) {
+                monthlyChart = new Chart(monthlyChartCtx, {
+                    type: "bar",
+                    data: {
+                        labels: summary.monthlyExpenses.labels, // Expecting month names
+                        datasets: [{
+                            label: "المصروفات الشهرية",
+                            data: summary.monthlyExpenses.data, // Expecting amounts
+                            backgroundColor: "rgba(52, 152, 219, 0.7)",
+                            borderColor: "rgba(52, 152, 219, 1)",
+                            borderWidth: 1
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+                });
+            }
+
+            // Update Category Chart
+            if (categoryChart) categoryChart.destroy();
+            if (summary.categoryExpensesMonth && categoryChartCtx) {
+                categoryChart = new Chart(categoryChartCtx, {
+                    type: "doughnut",
+                    data: {
+                        labels: summary.categoryExpensesMonth.labels, // Expecting category names
+                        datasets: [{
+                            label: "توزيع المصروفات",
+                            data: summary.categoryExpensesMonth.data, // Expecting amounts
+                            backgroundColor: [
+                                "rgba(52, 152, 219, 0.8)",
+                                "rgba(46, 204, 113, 0.8)",
+                                "rgba(241, 196, 15, 0.8)",
+                                "rgba(230, 126, 34, 0.8)",
+                                "rgba(155, 89, 182, 0.8)",
+                                "rgba(231, 76, 60, 0.8)",
+                                "rgba(52, 73, 94, 0.8)"
+                                // Add more colors if needed
+                            ],
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+        });
+
+        // --- Search/Filter --- 
+        searchBtn.addEventListener("click", () => {
+             const filters = {
+                 query: document.getElementById("search-input").value.trim(),
+                 categoryId: filterCategorySelect.value,
+                 dateFrom: document.getElementById("filter-date-from").value,
+                 dateTo: document.getElementById("filter-date-to").value
+             };
+             loadExpenses(filters);
+        });
+
+        // --- Export --- 
+        document.getElementById("export-excel-btn").addEventListener("click", () => {
+             const filters = { /* get current filters */ };
+             ipcRenderer.send("export-expenses-to-excel", filters);
+        });
+        document.getElementById("export-pdf-btn").addEventListener("click", () => {
+             const filters = { /* get current filters */ };
+             ipcRenderer.send("export-expenses-to-pdf", filters);
+        });
+        ipcRenderer.on("export-finished", (event, result) => {
+            alert(result.message);
+            if(result.filePath) console.log("File saved to:", result.filePath);
+        });
+         ipcRenderer.on("export-error", (event, error) => {
+            alert(`حدث خطأ أثناء التصدير: ${error}`);
+        });
+
+        // --- Generic Operation Handlers --- 
+        ipcRenderer.on("operation-success", (event, message, context) => {
+            console.log("Operation successful:", message, context);
+            if (expenseModal.style.display === "flex") closeModal(expenseModal);
+            if (categoryModal.style.display === "flex") closeModal(categoryModal);
+
+            // Reload relevant data based on context or active tab
+            const activeTab = document.querySelector(".tab-button.active").getAttribute("data-tab");
+            if (activeTab === "expenses-list" || context === "expense") loadExpenses();
+            if (activeTab === "expense-categories" || context === "category") loadExpenseCategories();
+            if (activeTab === "expense-summary") loadExpenseSummary();
+            if (context === "category") loadDropdownData(); // Refresh dropdowns if category changed
+
+            // Optionally show success notification
+        });
+        ipcRenderer.on("operation-error", (event, error) => {
+            console.error("Operation failed:", error);
+            alert(`حدث خطأ: ${error.message || error}`);
+        });
+
+        // --- Initial Load --- 
+        document.addEventListener("DOMContentLoaded", () => {
+            loadExpenses(); // Load default tab data
+            loadDropdownData(); // Preload dropdowns
+        });
+
+    </script>
+</body>
+</html>
+

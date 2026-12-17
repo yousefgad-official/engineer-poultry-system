@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <script src="./js/bridge.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الإشعارات - المهندس للإنتاج الداجني</title>
+    <!-- Include Font Awesome for icons -->
+    <link rel="stylesheet" href="./vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="./styles/tailwind.css">
+    <link rel="stylesheet" href="./styles/main.css">
+    <style>
+        /* Custom styles for notifications page */
+        .notification-card {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .notification-card.unread {
+            border-right: 4px solid var(--primary-color);
+            background-color: var(--bg-light);
+        }
+        
+        .notification-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .notification-title {
+            font-weight: bold;
+            color: var(--text-dark);
+            font-size: 16px;
+        }
+        
+        .notification-date {
+            color: var(--text-light);
+            font-size: 12px;
+        }
+        
+        .notification-message {
+            color: var(--text-dark);
+            margin-bottom: 10px;
+        }
+        
+        .notification-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .notification-type-icon {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        
+        .notification-type-inventory {
+            background-color: var(--warning-color);
+        }
+        
+        .notification-type-invoice {
+            background-color: var(--primary-color);
+        }
+        
+        .notification-type-vehicle {
+            background-color: var(--info-color);
+        }
+        
+        .notification-type-complaint {
+            background-color: var(--danger-color);
+        }
+        
+        .notification-filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .notification-filter {
+            padding: 8px 15px;
+            background-color: var(--bg-light);
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .notification-filter.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .notification-counter {
+            background-color: var(--danger-color);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+        
+        .notification-header-with-counter {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .notification-header-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--text-dark);
+        }
+        
+        .notification-empty {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-light);
+        }
+        
+        .notification-pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .pagination-button {
+            padding: 5px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .pagination-button.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <img src="assets/logo.png" alt="شعار المهندس" class="sidebar-logo">
+                <h1 class="sidebar-title">المهندس للإنتاج الداجني</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="sidebar-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>لوحة التحكم</span>
+                </a>
+                <a href="suppliers.html" class="sidebar-item">
+                    <i class="fas fa-truck-loading"></i>
+                    <span>الموردين</span>
+                </a>
+                <a href="customers.html" class="sidebar-item">
+                    <i class="fas fa-users"></i>
+                    <span>العملاء</span>
+                </a>
+                 <a href="chick-prices.html" class="sidebar-item">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>أسعار الكتاكيت</span>
+                </a>
+                <a href="chick-distribution.html" class="sidebar-item">
+                    <i class="fas fa-truck"></i>
+                    <span>توزيع الكتاكيت</span>
+                </a>
+                 <a href="invoices.html" class="sidebar-item">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>الفواتير</span>
+                </a>
+                 <a href="expenses.html" class="sidebar-item">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>المصروفات</span>
+                </a>
+                <a href="bank-accounts.html" class="sidebar-item">
+                    <i class="fas fa-university"></i>
+                    <span>الحسابات البنكية</span>
+                </a>
+                <a href="vehicles.html" class="sidebar-item">
+                    <i class="fas fa-car"></i>
+                    <span>السيارات والأصول</span>
+                </a>
+                <a href="employees.html" class="sidebar-item">
+                    <i class="fas fa-users-cog"></i>
+                    <span>الموظفين</span>
+                </a>
+                 <a href="reports.html" class="sidebar-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>التقارير</span>
+                </a>
+                 <a href="complaints.html" class="sidebar-item">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>الشكاوى والمقترحات</span>
+                </a>
+                 <a href="supplier-evaluation.html" class="sidebar-item">
+                    <i class="fas fa-star"></i>
+                    <span>تقييم الموردين</span>
+                </a>
+                 <a href="notifications.html" class="sidebar-item active">
+                    <i class="fas fa-bell"></i>
+                    <span>الإشعارات</span>
+                </a>
+                <a href="settings.html" class="sidebar-item">
+                    <i class="fas fa-cog"></i>
+                    <span>الإعدادات</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                تم تطويره بواسطة يوسف جاد<br>
+                للدعم: 01145849279
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content-wrapper">
+            <!-- Header -->
+            <header class="header">
+                <h2 class="header-title">الإشعارات</h2>
+                <div class="user-info">
+                    <span id="user-fullname">اسم المستخدم</span>
+                    <button id="logout-button" class="btn btn-logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>تسجيل الخروج</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="content-container">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <div class="notification-header-with-counter">
+                            <span class="notification-counter">5</span>
+                            <h3 class="card-title">الإشعارات غير المقروءة</h3>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Notification Filters -->
+                        <div class="notification-filters mb-4">
+                            <div class="notification-filter active" data-filter="all">الكل</div>
+                            <div class="notification-filter" data-filter="inventory">المخزون</div>
+                            <div class="notification-filter" data-filter="invoice">الفواتير</div>
+                            <div class="notification-filter" data-filter="vehicle">السيارات</div>
+                            <div class="notification-filter" data-filter="complaint">الشكاوى</div>
+                        </div>
+                        
+                        <!-- Notification List -->
+                        <div class="notification-list">
+                            <!-- Inventory Notification -->
+                            <div class="notification-card unread" data-type="inventory">
+                                <div class="notification-type-icon notification-type-inventory">
+                                    <i class="fas fa-box"></i>
+                                </div>
+                                <div class="notification-header">
+                                    <div class="notification-title">تنبيه مخزون منخفض</div>
+                                    <div class="notification-date">27/05/2025 - 08:15</div>
+                                </div>
+                                <div class="notification-message">
+                                    المخزون منخفض لنوع الكتاكيت: نوع أ. الكمية المتبقية: 800
+                                </div>
+                                <div class="notification-actions">
+                                    <button class="btn btn-sm btn-primary mark-read-btn" data-id="1">
+                                        <i class="fas fa-check"></i>
+                                        <span>تحديد كمقروء</span>
+                                    </button>
+                                    <button class="btn btn-sm btn-secondary view-details-btn" data-type="inventory" data-id="1">
+                                        <i class="fas fa-eye"></i>
+                                        <span>عرض التفاصيل</span>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger delete-btn" data-id="1">
+                                        <i class="fas fa-trash"></i>
+                                        <span>حذف</span>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Invoice Notification -->
+                            <div class="notification-card unread" data-type="invoice">
+                                <div class="notification-type-icon notification-type-invoice">
+                                    <i class="fas fa-file-invoice-dollar"></i>
+                                </div>
+                                <div class="notification-header">
+                                    <div class="notification-title">فاتورة مبيعات مستحقة</div>
+                                    <div class="notification-date">27/05/2025 - 08:30</div>
+                                </div>
+                                <div class="notification-message">
+                                    فاتورة المبيعات رقم 1002 للعميل محمد علي مستحقة الدفع
+                                </div>
+                                <div class="notification-actions">
+                                    <button class="btn btn-sm btn-primary mark-read-btn" data-id="2">
+                                        <i class="fas fa-check"></i>
+                                        <span>تحديد كمقروء</span>
+                                    </button>
+                                    <button class="btn btn-sm btn-secondary view-details-btn" data-type="invoice" data-id="1002">
+                                        <i class="fas fa-eye"></i>
+                                        <span>عرض التفاصيل</span>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger delete-btn" data-id="2">
+                                        <i class="fas fa-trash"></i>
+                                        <span>حذف</span>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Supplier Payment Notification -->
+                            <div class="notification-card unread" data-type="invoice">
+                                <div class="notification-type-icon notification-type-invoice">
+                                    <i class="fas fa-file-invoice-dollar"></i>
+                                </div>
+                                <div class="notification-header">
+                                    <div class="notification-title">دفعة مستحقة للمورد</div>
+                                    <div class="notification-date">27/05/2025 - 08:45</div>
+                                </div>
+                                <div class="notification-message">
+                                    دفعة مستحقة للمورد أحمد حسن للفاتورة رقم 2001
+                                </div>
+                                <div class="notification-actions">
+                                    <button class="btn btn-sm btn-primary mark-read-btn" data-id="3">
+                                        <i class="fas fa-check"></i>
+                                        <span>تحديد كمقروء</span>
+                                    </button>
+                                    <button class="btn btn-sm btn-secondary view-details-btn" data-type="invoice" data-id="2001">
+                                        <i class="fas fa-eye"></i>
+                                        <span>عرض التفاصيل</span>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger delete-btn" data-id="3">
+                                        <i class="fas fa-trash"></i>
+                                        <span>حذف</span>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Vehicle License Notification -->
+                            <div class="notification-card unread" data-type="vehicle">
+                                <div class="notification-type-icon notification-type-vehicle">
+                                    <i class="fas fa-car"></i>
+                                </div>
+                                <div class="notification-header">
+                                    <div class="notification-title">ترخيص سيارة على وشك الانتهاء</div>
+                                    <div class="notification-date">26/05/2025 - 14:20</div>
+                                </div>
+                                <div class="notification-message">
+                                    ترخيص السيارة س ع د 1234 سينتهي بتاريخ 15/06/2025
+                                </div>
+                                <div class="notification-actions">
+                                    <button class="btn btn-sm btn-primary mark-read-btn" data-id="4">
+                                        <i class="fas fa-check"></i>
+                                        <span>تحديد كمقروء</span>
+                                    </button>
+                                    <button class="btn btn-sm btn-secondary view-details-btn" data-type="vehicle" data-id="1">
+                                        <i class="fas fa-eye"></i>
+                                        <span>عرض التفاصيل</span>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger delete-btn" data-id="4">
+                                        <i class="fas fa-trash"></i>
+                                        <span>حذف</span>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Complaint Notification -->
+                            <div class="notification-card unread" data-type="complaint">
+                                <div class="notification-type-icon notification-type-complaint">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                </div>
+                                <div class="notification-header">
+                                    <div class="notification-title">شكوى جديدة</div>
+                                    <div class="notification-date">26/05/2025 - 10:15</div>
+                                </div>
+                                <div class="notification-message">
+                                    تم تسجيل شكوى جديدة من العميل محمود أحمد بخصوص جودة الكتاكيت
+                                </div>
+                                <div class="notification-actions">
+                                    <button class="btn btn-sm btn-primary mark-read-btn" data-id="5">
+                                        <i class="fas fa-check"></i>
+                                        <span>تحديد كمقروء</span>
+                                    </button>
+                                    <button class="btn btn-sm btn-secondary view-details-btn" data-type="complaint" data-id="2">
+                                        <i class="fas fa-eye"></i>
+                                        <span>عرض التفاصيل</span>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger delete-btn" data-id="5">
+                                        <i class="fas fa-trash"></i>
+                                        <span>حذف</span>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Read Notifications -->
+                            <h4 class="mt-4 mb-3">الإشعارات المقروءة</h4>
+                            
+                            <div class="notification-card" data-type="invoice">
+                                <div class="notification-type-icon notification-type-invoice">
+                                    <i class="fas fa-file-invoice-dollar"></i>
+                                </div>
+                                <div class="notification-header">
+                                    <div class="notification-title">تم تسديد فاتورة</div>
+                                    <div class="notification-date">25/05/2025 - 11:30</div>
+                                </div>
+                                <div class="notification-message">
+                                    تم تسديد فاتورة المبيعات رقم 1001 للعميل أحمد محمد
+                                </div>
+                                <div class="notification-actions">
+                                    <button class="btn btn-sm btn-secondary view-details-btn" data-type="invoice" data-id="1001">
+                                        <i class="fas fa-eye"></i>
+                                        <span>عرض التفاصيل</span>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger delete-btn" data-id="6">
+                                        <i class="fas fa-trash"></i>
+                                        <span>حذف</span>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="notification-card" data-type="inventory">
+                                <div class="notification-type-icon notification-type-inventory">
+                                    <i class="fas fa-box"></i>
+                                </div>
+                                <div class="notification-header">
+                                    <div class="notification-title">تم استلام شحنة جديدة</div>
+                                    <div class="notification-date">24/05/2025 - 09:45</div>
+                                </div>
+                                <div class="notification-message">
+                                    تم استلام شحنة جديدة من الكتاكيت نوع ب بكمية 5000
+                                </div>
+                                <div class="notification-actions">
+                                    <button class="btn btn-sm btn-secondary view-details-btn" data-type="inventory" data-id="2">
+                                        <i class="fas fa-eye"></i>
+                                        <span>عرض التفاصيل</span>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger delete-btn" data-id="7">
+                                        <i class="fas fa-trash"></i>
+                                        <span>حذف</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Pagination -->
+                        <div class="notification-pagination mt-4">
+                            <div class="pagination-button active">1</div>
+                            <div class="pagination-button">2</div>
+                            <div class="pagination-button">3</div>
+                            <div class="pagination-button">
+                                <i class="fas fa-chevron-left"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Settings Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">إعدادات الإشعارات</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label class="form-label">تفعيل الإشعارات</label>
+                            <div class="form-check">
+                                <input type="checkbox" id="enable-notifications" class="form-check-input" checked>
+                                <label for="enable-notifications" class="form-check-label">تفعيل جميع الإشعارات</label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group mt-3">
+                            <label class="form-label">أنواع الإشعارات</label>
+                            <div class="form-check">
+                                <input type="checkbox" id="inventory-notifications" class="form-check-input" checked>
+                                <label for="inventory-notifications" class="form-check-label">إشعارات المخزون</label>
+                            </div>
+                            <div class="form-check">
+                                <input type="checkbox" id="invoice-notifications" class="form-check-input" checked>
+                                <label for="invoice-notifications" class="form-check-label">إشعارات الفواتير</label>
+                            </div>
+                            <div class="form-check">
+                                <input type="checkbox" id="vehicle-notifications" class="form-check-input" checked>
+                                <label for="vehicle-notifications" class="form-check-label">إشعارات السيارات</label>
+                            </div>
+                            <div class="form-check">
+                                <input type="checkbox" id="complaint-notifications" class="form-check-input" checked>
+                                <label for="complaint-notifications" class="form-check-label">إشعارات الشكاوى</label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group mt-3">
+                            <label class="form-label">طريقة العرض</label>
+                            <div class="form-check">
+                                <input type="radio" name="display-method" id="display-all" class="form-check-input" checked>
+                                <label for="display-all" class="form-check-label">عرض جميع الإشعارات</label>
+                            </div>
+                            <div class="form-check">
+                                <input type="radio" name="display-method" id="display-unread" class="form-check-input">
+                                <label for="display-unread" class="form-check-label">عرض الإشعارات غير المقروءة فقط</label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group mt-3">
+                            <label for="notification-days" class="form-label">الاحتفاظ بالإشعارات لمدة</label>
+                            <select id="notification-days" class="form-control w-auto">
+                                <option value="7">7 أيام</option>
+                                <option value="14">14 يوم</option>
+                                <option value="30" selected>30 يوم</option>
+                                <option value="90">90 يوم</option>
+                                <option value="180">180 يوم</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <button id="save-notification-settings" class="btn btn-primary">
+                                <i class="fas fa-save"></i>
+                                <span>حفظ الإعدادات</span>
+                            </button>
+                            <button id="mark-all-read" class="btn btn-secondary">
+                                <i class="fas fa-check-double"></i>
+                                <span>تحديد الكل كمقروء</span>
+                            </button>
+                            <button id="delete-all-read" class="btn btn-danger">
+                                <i class="fas fa-trash"></i>
+                                <span>حذف جميع المقروءة</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // --- Global Variables & Elements --- 
+        const logoutButton = document.getElementById("logout-button");
+        const userFullNameSpan = document.getElementById("user-fullname");
+        const notificationFilters = document.querySelectorAll(".notification-filter");
+        const markReadButtons = document.querySelectorAll(".mark-read-btn");
+        const viewDetailsButtons = document.querySelectorAll(".view-details-btn");
+        const deleteButtons = document.querySelectorAll(".delete-btn");
+        const saveSettingsButton = document.getElementById("save-notification-settings");
+        const markAllReadButton = document.getElementById("mark-all-read");
+        const deleteAllReadButton = document.getElementById("delete-all-read");
+        const paginationButtons = document.querySelectorAll(".pagination-button");
+
+        // --- Load User Info --- 
+        const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+        if (currentUser && currentUser.fullName) {
+            userFullNameSpan.textContent = currentUser.fullName;
+        } else {
+            userFullNameSpan.textContent = "مستخدم"; // Default
+        }
+
+        // --- Logout --- 
+        logoutButton.addEventListener("click", () => {
+            sessionStorage.removeItem("currentUser");
+            ipcRenderer.send("logout");
+            window.location.href = "login.html";
+        });
+
+        // --- Sidebar Active State --- 
+        setActiveSidebarItem();
+        function setActiveSidebarItem() {
+            const currentPath = window.location.pathname.split("/").pop();
+            document.querySelectorAll(".sidebar-item").forEach(item => {
+                item.classList.toggle("active", item.getAttribute("href") === currentPath);
+            });
+        }
+
+        // --- Notification Filters --- 
+        notificationFilters.forEach(filter => {
+            filter.addEventListener("click", () => {
+                // Remove active class from all filters
+                notificationFilters.forEach(f => f.classList.remove("active"));
+                // Add active class to clicked filter
+                filter.classList.add("active");
+                
+                const filterType = filter.getAttribute("data-filter");
+                filterNotifications(filterType);
+            });
+        });
+
+        function filterNotifications(type) {
+            const notificationCards = document.querySelectorAll(".notification-card");
+            
+            notificationCards.forEach(card => {
+                if (type === "all" || card.getAttribute("data-type") === type) {
+                    card.style.display = "block";
+                } else {
+                    card.style.display = "none";
+                }
+            });
+        }
+
+        // --- Mark as Read --- 
+        markReadButtons.forEach(button => {
+            button.addEventListener("click", () => {
+                const notificationId = button.getAttribute("data-id");
+                markAsRead(notificationId);
+            });
+        });
+
+        function markAsRead(id) {
+            // In a real implementation, you would send the data to the server
+            ipcRenderer.send("mark-notification-read", id);
+            
+            // Update UI
+            const notificationCard = document.querySelector(`.notification-card[data-type] .notification-actions .mark-read-btn[data-id="${id}"]`).closest(".notification-card");
+            notificationCard.classList.remove("unread");
+            
+            // Remove the mark as read button
+            const markReadButton = notificationCard.querySelector(`.mark-read-btn[data-id="${id}"]`);
+            markReadButton.remove();
+            
+            // Update unread counter
+            updateUnreadCounter();
+        }
+
+        // --- View Details --- 
+        viewDetailsButtons.forEach(button => {
+            button.addEventListener("click", () => {
+                const type = button.getAttribute("data-type");
+                const id = button.getAttribute("data-id");
+                viewDetails(type, id);
+            });
+        });
+
+        function viewDetails(type, id) {
+            // In a real implementation, you would navigate to the appropriate page
+            // For now, we'll just show an alert
+            switch (type) {
+                case "inventory":
+                    window.location.href = `chick-prices.html?id=${id}`;
+                    break;
+                case "invoice":
+                    window.location.href = `invoices.html?id=${id}`;
+                    break;
+                case "vehicle":
+                    window.location.href = `vehicles.html?id=${id}`;
+                    break;
+                case "complaint":
+                    window.location.href = `complaints.html?id=${id}`;
+                    break;
+                default:
+                    alert(`عرض تفاصيل ${type} رقم ${id}`);
+            }
+        }
+
+        // --- Delete Notification --- 
+        deleteButtons.forEach(button => {
+            button.addEventListener("click", () => {
+                const notificationId = button.getAttribute("data-id");
+                deleteNotification(notificationId);
+            });
+        });
+
+        function deleteNotification(id) {
+            // Confirm deletion
+            if (!confirm("هل أنت متأكد من حذف هذا الإشعار؟")) {
+                return;
+            }
+            
+            // In a real implementation, you would send the data to the server
+            ipcRenderer.send("delete-notification", id);
+            
+            // Update UI
+            const notificationCard = document.querySelector(`.notification-card[data-type] .notification-actions .delete-btn[data-id="${id}"]`).closest(".notification-card");
+            notificationCard.remove();
+            
+            // Update unread counter if it was an unread notification
+            if (notificationCard.classList.contains("unread")) {
+                updateUnreadCounter();
+            }
+        }
+
+        // --- Save Notification Settings --- 
+        saveSettingsButton.addEventListener("click", () => {
+            const settings = {
+                enabled: document.getElementById("enable-notifications").checked,
+                inventory: document.getElementById("inventory-notifications").checked,
+                invoice: document.getElementById("invoice-notifications").checked,
+                vehicle: document.getElementById("vehicle-notifications").checked,
+                complaint: document.getElementById("complaint-notifications").checked,
+                displayMethod: document.getElementById("display-all").checked ? "all" : "unread",
+                retentionDays: document.getElementById("notification-days").value
+            };
+            
+            // In a real implementation, you would send the data to the server
+            ipcRenderer.send("save-notification-settings", settings);
+            
+            // Show success message
+            alert("تم حفظ إعدادات الإشعارات بنجاح");
+        });
+
+        // --- Mark All as Read --- 
+        markAllReadButton.addEventListener("click", () => {
+            // Confirm action
+            if (!confirm("هل أنت متأكد من تحديد جميع الإشعارات كمقروءة؟")) {
+                return;
+            }
+            
+            // In a real implementation, you would send the data to the server
+            ipcRenderer.send("mark-all-notifications-read");
+            
+            // Update UI
+            const unreadCards = document.querySelectorAll(".notification-card.unread");
+            unreadCards.forEach(card => {
+                card.classList.remove("unread");
+                const markReadButton = card.querySelector(".mark-read-btn");
+                if (markReadButton) {
+                    markReadButton.remove();
+                }
+            });
+            
+            // Update unread counter
+            updateUnreadCounter(0);
+        });
+
+        // --- Delete All Read --- 
+        deleteAllReadButton.addEventListener("click", () => {
+            // Confirm action
+            if (!confirm("هل أنت متأكد من حذف جميع الإشعارات المقروءة؟")) {
+                return;
+            }
+            
+            // In a real implementation, you would send the data to the server
+            ipcRenderer.send("delete-all-read-notifications");
+            
+            // Update UI
+            const readCards = document.querySelectorAll(".notification-card:not(.unread)");
+            readCards.forEach(card => {
+                card.remove();
+            });
+        });
+
+        // --- Pagination --- 
+        paginationButtons.forEach(button => {
+            button.addEventListener("click", () => {
+                // Remove active class from all pagination buttons
+                paginationButtons.forEach(b => b.classList.remove("active"));
+                // Add active class to clicked button
+                button.classList.add("active");
+                
+                // In a real implementation, you would load the appropriate page of notifications
+                // For now, we'll just show an alert
+                if (button.textContent.trim() !== "") {
+                    console.log(`Loading page ${button.textContent.trim()}`);
+                }
+            });
+        });
+
+        // --- Update Unread Counter --- 
+        function updateUnreadCounter(count) {
+            const unreadCards = document.querySelectorAll(".notification-card.unread");
+            count = count !== undefined ? count : unreadCards.length;
+            
+            const counters = document.querySelectorAll(".notification-counter");
+            counters.forEach(counter => {
+                counter.textContent = count;
+                counter.style.display = count > 0 ? "flex" : "none";
+            });
+        }
+
+        // --- IPC Response Handlers --- 
+        ipcRenderer.on("notification-marked-read", (event, result) => {
+            if (!result.success) {
+                alert("حدث خطأ أثناء تحديد الإشعار كمقروء");
+            }
+        });
+        
+        ipcRenderer.on("notification-deleted", (event, result) => {
+            if (!result.success) {
+                alert("حدث خطأ أثناء حذف الإشعار");
+            }
+        });
+        
+        ipcRenderer.on("notification-settings-saved", (event, result) => {
+            if (!result.success) {
+                alert("حدث خطأ أثناء حفظ إعدادات الإشعارات");
+            }
+        });
+        
+        ipcRenderer.on("all-notifications-marked-read", (event, result) => {
+            if (!result.success) {
+                alert("حدث خطأ أثناء تحديد جميع الإشعارات كمقروءة");
+            }
+        });
+        
+        ipcRenderer.on("all-read-notifications-deleted", (event, result) => {
+            if (!result.success) {
+                alert("حدث خطأ أثناء حذف جميع الإشعارات المقروءة");
+            }
+        });
+    </script>
+</body>
+</html>

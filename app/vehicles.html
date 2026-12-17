@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <script src="./js/bridge.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة السيارات والأصول - المهندس للإنتاج الداجني</title>
+    <!-- Include Font Awesome for icons -->
+    <link rel="stylesheet" href="./vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="./styles/tailwind.css">
+    <link rel="stylesheet" href="./styles/main.css">
+    <style>
+        /* Custom styles for vehicles page if needed */
+        .vehicle-photo-preview {
+            width: 60px;
+            height: 40px; /* Rectangular for vehicles */
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+            vertical-align: middle;
+            border-radius: var(--border-radius-sm);
+        }
+        .modal-photo-preview {
+             width: 150px;
+             height: 100px; /* Rectangular */
+             object-fit: cover;
+             border: 1px solid var(--border-color);
+             margin-bottom: 1rem;
+             display: block; /* Center it */
+             margin-left: auto;
+             margin-right: auto;
+             border-radius: var(--border-radius-sm);
+        }
+        .upload-btn-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            margin-top: 0.5rem;
+        }
+        .upload-btn-wrapper input[type=file] {
+            font-size: 100px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+         /* Tabs for Assets/Vehicles */
+         .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+        .tab-button {
+            padding: 0.8rem 1.5rem;
+            cursor: pointer;
+            border: none;
+            background-color: transparent;
+            color: var(--text-light);
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+        }
+        .tab-button.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <img src="assets/logo.png" alt="شعار المهندس" class="sidebar-logo">
+                <h1 class="sidebar-title">المهندس للإنتاج الداجني</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="sidebar-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>لوحة التحكم</span>
+                </a>
+                <a href="suppliers.html" class="sidebar-item">
+                    <i class="fas fa-truck-loading"></i>
+                    <span>الموردين</span>
+                </a>
+                <a href="customers.html" class="sidebar-item">
+                    <i class="fas fa-users"></i>
+                    <span>العملاء</span>
+                </a>
+                 <a href="chick-prices.html" class="sidebar-item">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>أسعار الكتاكيت</span>
+                </a>
+                <a href="chick-distribution.html" class="sidebar-item">
+                    <i class="fas fa-truck"></i>
+                    <span>توزيع الكتاكيت</span>
+                </a>
+                 <a href="invoices.html" class="sidebar-item">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>الفواتير</span>
+                </a>
+                 <a href="expenses.html" class="sidebar-item">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>المصروفات</span>
+                </a>
+                <a href="bank-accounts.html" class="sidebar-item">
+                    <i class="fas fa-university"></i>
+                    <span>الحسابات البنكية</span>
+                </a>
+                <a href="vehicles.html" class="sidebar-item active"> <!-- Active item -->
+                    <i class="fas fa-car"></i>
+                    <span>السيارات والأصول</span>
+                </a>
+                <a href="employees.html" class="sidebar-item">
+                    <i class="fas fa-users-cog"></i>
+                    <span>الموظفين</span>
+                </a>
+                 <a href="reports.html" class="sidebar-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>التقارير</span>
+                </a>
+                 <a href="complaints.html" class="sidebar-item">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>الشكاوى والمقترحات</span>
+                </a>
+                 <a href="supplier-evaluation.html" class="sidebar-item">
+                    <i class="fas fa-star"></i>
+                    <span>تقييم الموردين</span>
+                </a>
+                 <a href="notifications.html" class="sidebar-item">
+                    <i class="fas fa-bell"></i>
+                    <span>الإشعارات</span>
+                </a>
+                <a href="settings.html" class="sidebar-item">
+                    <i class="fas fa-cog"></i>
+                    <span>الإعدادات</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                تم تطويره بواسطة يوسف جاد<br>
+                للدعم: 01145849279
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content-wrapper">
+            <!-- Header -->
+            <header class="header">
+                <h2 class="header-title">إدارة السيارات والأصول الثابتة</h2>
+                <div class="user-info">
+                    <span id="user-fullname">اسم المستخدم</span>
+                    <button id="logout-button" class="btn btn-logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>تسجيل الخروج</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="content-container">
+                 <!-- Tabs Navigation -->
+                <div class="tabs">
+                    <button class="tab-button active" data-tab="vehicles-list">السيارات</button>
+                    <button class="tab-button" data-tab="assets-list">الأصول الثابتة الأخرى</button>
+                </div>
+
+                 <!-- Tab Content: Vehicles List -->
+                <div id="vehicles-list" class="tab-content active">
+                    <div class="page-header flex justify-between items-center mb-4">
+                        <h3 class="page-title text-xl">قائمة السيارات</h3>
+                        <button id="add-vehicle-modal-btn" class="btn btn-primary">
+                            <i class="fas fa-plus"></i>
+                            <span>إضافة سيارة</span>
+                        </button>
+                    </div>
+
+                    <!-- Search and Filter Bar -->
+                    <div class="card mb-4">
+                        <div class="flex flex-wrap gap-4 items-center">
+                            <div class="flex-grow relative">
+                                <input type="text" id="vehicle-search-input" class="form-control pr-10" placeholder="بحث بالنوع أو الموديل أو اللوحة...">
+                                <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                            </div>
+                             <div class="form-group">
+                                <label for="vehicle-filter-status" class="form-label">الحالة</label>
+                                <select id="vehicle-filter-status" class="form-control">
+                                    <option value="">الكل</option>
+                                    <option value="active">نشطة</option>
+                                    <option value="maintenance">صيانة</option>
+                                    <option value="inactive">غير نشطة</option>
+                                </select>
+                            </div>
+                            <button id="vehicle-search-btn" class="btn btn-secondary self-end mb-3">
+                                <i class="fas fa-filter"></i>
+                                <span>تصفية</span>
+                            </button>
+                            <button id="vehicle-export-excel-btn" class="btn btn-secondary bg-green-600 hover:bg-green-700 text-white self-end mb-3">
+                                <i class="fas fa-file-excel"></i>
+                                <span>تصدير Excel</span>
+                            </button>
+                            <button id="vehicle-export-pdf-btn" class="btn btn-secondary bg-red-600 hover:bg-red-700 text-white self-end mb-3">
+                                <i class="fas fa-file-pdf"></i>
+                                <span>تصدير PDF</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Vehicles Table -->
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>الصورة</th>
+                                    <th>النوع</th>
+                                    <th>الموديل</th>
+                                    <th>رقم اللوحة</th>
+                                    <th>تاريخ الشراء</th>
+                                    <th>السائق الحالي</th>
+                                    <th>الحالة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vehicles-table-body">
+                                <!-- سيتم إضافة البيانات ديناميكياً هنا -->
+                            </tbody>
+                        </table>
+                    </div>
+                     <!-- Pagination (Optional) -->
+                     <div id="vehicle-pagination-controls" class="flex justify-center mt-4">
+                         <!-- أزرار التصفح ستضاف هنا -->
+                     </div>
+                 </div>
+
+                 <!-- Tab Content: Assets List -->
+                 <div id="assets-list" class="tab-content">
+                     <div class="page-header flex justify-between items-center mb-4">
+                        <h3 class="page-title text-xl">قائمة الأصول الثابتة الأخرى</h3>
+                        <button id="add-asset-modal-btn" class="btn btn-primary">
+                            <i class="fas fa-plus"></i>
+                            <span>إضافة أصل</span>
+                        </button>
+                    </div>
+                     <!-- Search and Filter Bar -->
+                    <div class="card mb-4">
+                        <div class="flex flex-wrap gap-4 items-center">
+                            <div class="flex-grow relative">
+                                <input type="text" id="asset-search-input" class="form-control pr-10" placeholder="بحث بالاسم أو النوع...">
+                                <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                            </div>
+                             <div class="form-group">
+                                <label for="asset-filter-status" class="form-label">الحالة</label>
+                                <select id="asset-filter-status" class="form-control">
+                                    <option value="">الكل</option>
+                                    <option value="in_use">قيد الاستخدام</option>
+                                    <option value="maintenance">صيانة</option>
+                                    <option value="sold">تم بيعه</option>
+                                    <option value="retired">مستهلك</option>
+                                </select>
+                            </div>
+                            <button id="asset-search-btn" class="btn btn-secondary self-end mb-3">
+                                <i class="fas fa-filter"></i>
+                                <span>تصفية</span>
+                            </button>
+                            <button id="asset-export-excel-btn" class="btn btn-secondary bg-green-600 hover:bg-green-700 text-white self-end mb-3">
+                                <i class="fas fa-file-excel"></i>
+                                <span>تصدير Excel</span>
+                            </button>
+                            <button id="asset-export-pdf-btn" class="btn btn-secondary bg-red-600 hover:bg-red-700 text-white self-end mb-3">
+                                <i class="fas fa-file-pdf"></i>
+                                <span>تصدير PDF</span>
+                            </button>
+                        </div>
+                    </div>
+                     <!-- Assets Table -->
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>الاسم</th>
+                                    <th>النوع/الفئة</th>
+                                    <th>تاريخ الشراء</th>
+                                    <th>القيمة الدفترية</th>
+                                    <th>الحالة</th>
+                                    <th>الموقع/الموظف المسؤول</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="assets-table-body">
+                                <!-- سيتم إضافة البيانات ديناميكياً هنا -->
+                            </tbody>
+                        </table>
+                    </div>
+                     <!-- Pagination (Optional) -->
+                     <div id="asset-pagination-controls" class="flex justify-center mt-4">
+                         <!-- أزرار التصفح ستضاف هنا -->
+                     </div>
+                 </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Add/Edit Vehicle Modal -->
+    <div id="vehicle-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center" style="display: none; z-index: 100;">
+        <div class="card w-full max-w-3xl mx-auto">
+            <div class="card-header flex justify-between items-center">
+                <h4 id="vehicle-modal-title" class="card-title">إضافة سيارة جديدة</h4>
+                <button class="close-modal-btn text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="vehicle-form">
+                    <input type="hidden" id="vehicle-id">
+                    <div class="text-center mb-4">
+                        <img id="vehicle-modal-photo-preview" src="assets/default-vehicle.png" alt="صورة السيارة" class="modal-photo-preview">
+                        <div class="upload-btn-wrapper">
+                            <button type="button" class="btn btn-sm btn-secondary">تحميل صورة</button>
+                            <input type="file" id="vehicle-photo" accept="image/*">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div class="form-group">
+                            <label for="vehicle-type" class="form-label">نوع السيارة <span class="text-red-500">*</span></label>
+                            <input type="text" id="vehicle-type" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="vehicle-model" class="form-label">الموديل <span class="text-red-500">*</span></label>
+                            <input type="text" id="vehicle-model" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="vehicle-plate-number" class="form-label">رقم اللوحة <span class="text-red-500">*</span></label>
+                            <input type="text" id="vehicle-plate-number" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="vehicle-purchase-date" class="form-label">تاريخ الشراء</label>
+                            <input type="date" id="vehicle-purchase-date" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="vehicle-purchase-price" class="form-label">سعر الشراء</label>
+                            <input type="number" step="0.01" id="vehicle-purchase-price" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="vehicle-driver-id" class="form-label">السائق الحالي</label>
+                            <select id="vehicle-driver-id" class="form-control">
+                                <option value="">اختر السائق...</option>
+                                <!-- سيتم إضافة الخيارات ديناميكياً -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="vehicle-status" class="form-label">الحالة</label>
+                            <select id="vehicle-status" class="form-control">
+                                <option value="active" selected>نشطة</option>
+                                <option value="maintenance">صيانة</option>
+                                <option value="inactive">غير نشطة</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label for="vehicle-notes" class="form-label">ملاحظات</label>
+                        <textarea id="vehicle-notes" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="modal-footer mt-4 flex justify-end gap-2">
+                        <button type="button" class="btn btn-secondary bg-gray-300 text-gray-800 hover:bg-gray-400 close-modal-btn">إلغاء</button>
+                        <button type="submit" id="save-vehicle-btn" class="btn btn-primary">حفظ السيارة</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Asset Modal -->
+    <div id="asset-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center" style="display: none; z-index: 100;">
+        <div class="card w-full max-w-3xl mx-auto">
+            <div class="card-header flex justify-between items-center">
+                <h4 id="asset-modal-title" class="card-title">إضافة أصل جديد</h4>
+                <button class="close-modal-btn text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="asset-form">
+                    <input type="hidden" id="asset-id">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div class="form-group">
+                            <label for="asset-name" class="form-label">اسم الأصل <span class="text-red-500">*</span></label>
+                            <input type="text" id="asset-name" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="asset-type" class="form-label">النوع/الفئة <span class="text-red-500">*</span></label>
+                            <input type="text" id="asset-type" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="asset-purchase-date" class="form-label">تاريخ الشراء</label>
+                            <input type="date" id="asset-purchase-date" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="asset-purchase-price" class="form-label">سعر الشراء</label>
+                            <input type="number" step="0.01" id="asset-purchase-price" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="asset-current-value" class="form-label">القيمة الدفترية الحالية</label>
+                            <input type="number" step="0.01" id="asset-current-value" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="asset-location" class="form-label">الموقع</label>
+                            <input type="text" id="asset-location" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="asset-employee-id" class="form-label">الموظف المسؤول</label>
+                            <select id="asset-employee-id" class="form-control">
+                                <option value="">اختر الموظف...</option>
+                                <!-- سيتم إضافة الخيارات ديناميكياً -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="asset-status" class="form-label">الحالة</label>
+                            <select id="asset-status" class="form-control">
+                                <option value="in_use" selected>قيد الاستخدام</option>
+                                <option value="maintenance">صيانة</option>
+                                <option value="sold">تم بيعه</option>
+                                <option value="retired">مستهلك</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label for="asset-notes" class="form-label">ملاحظات</label>
+                        <textarea id="asset-notes" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="modal-footer mt-4 flex justify-end gap-2">
+                        <button type="button" class="btn btn-secondary bg-gray-300 text-gray-800 hover:bg-gray-400 close-modal-btn">إلغاء</button>
+                        <button type="submit" id="save-asset-btn" class="btn btn-primary">حفظ الأصل</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="./js/vehicles.js"></script>
+</body>
+</html>

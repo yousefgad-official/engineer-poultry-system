@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <script src="./js/bridge.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>توزيع الكتاكيت - المهندس للإنتاج الداجني</title>
+    <!-- Include Font Awesome for icons -->
+    <link rel="stylesheet" href="./vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="./styles/tailwind.css">
+    <link rel="stylesheet" href="./styles/main.css">
+    <style>
+        /* Custom styles for tabs if needed */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+        .tab-button {
+            padding: 0.8rem 1.5rem;
+            cursor: pointer;
+            border: none;
+            background-color: transparent;
+            color: var(--text-light);
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+        }
+        .tab-button.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        /* Style for invoice items table inside modal */
+        #invoice-items-table th, #invoice-items-table td {
+             padding: 0.5rem;
+             text-align: center;
+        }
+         #invoice-items-table input {
+             text-align: center;
+         }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <img src="assets/logo.png" alt="شعار المهندس" class="sidebar-logo">
+                <h1 class="sidebar-title">المهندس للإنتاج الداجني</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="sidebar-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>لوحة التحكم</span>
+                </a>
+                <a href="suppliers.html" class="sidebar-item">
+                    <i class="fas fa-truck-loading"></i>
+                    <span>الموردين</span>
+                </a>
+                <a href="customers.html" class="sidebar-item">
+                    <i class="fas fa-users"></i>
+                    <span>العملاء</span>
+                </a>
+                 <a href="chick-prices.html" class="sidebar-item">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>أسعار الكتاكيت</span>
+                </a>
+                <a href="chick-distribution.html" class="sidebar-item active"> <!-- Active item -->
+                    <i class="fas fa-truck"></i>
+                    <span>توزيع الكتاكيت</span>
+                </a>
+                 <a href="invoices.html" class="sidebar-item">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>الفواتير</span>
+                </a>
+                 <a href="expenses.html" class="sidebar-item">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>المصروفات</span>
+                </a>
+                <a href="bank-accounts.html" class="sidebar-item">
+                    <i class="fas fa-university"></i>
+                    <span>الحسابات البنكية</span>
+                </a>
+                <a href="vehicles.html" class="sidebar-item">
+                    <i class="fas fa-car"></i>
+                    <span>السيارات والأصول</span>
+                </a>
+                <a href="employees.html" class="sidebar-item">
+                    <i class="fas fa-users-cog"></i>
+                    <span>الموظفين</span>
+                </a>
+                 <a href="reports.html" class="sidebar-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>التقارير</span>
+                </a>
+                 <a href="complaints.html" class="sidebar-item">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>الشكاوى والمقترحات</span>
+                </a>
+                 <a href="supplier-evaluation.html" class="sidebar-item">
+                    <i class="fas fa-star"></i>
+                    <span>تقييم الموردين</span>
+                </a>
+                 <a href="notifications.html" class="sidebar-item">
+                    <i class="fas fa-bell"></i>
+                    <span>الإشعارات</span>
+                </a>
+                <a href="settings.html" class="sidebar-item">
+                    <i class="fas fa-cog"></i>
+                    <span>الإعدادات</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                تم تطويره بواسطة يوسف جاد<br>
+                للدعم: 01145849279
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content-wrapper">
+            <!-- Header -->
+            <header class="header">
+                <h2 class="header-title">إدارة توزيع الكتاكيت</h2>
+                <div class="user-info">
+                    <span id="user-fullname">اسم المستخدم</span>
+                    <button id="logout-button" class="btn btn-logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>تسجيل الخروج</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="content-container">
+                 <!-- Tabs Navigation -->
+                <div class="tabs">
+                    <button class="tab-button active" data-tab="distribution-list">قائمة التوزيعات</button>
+                    <button class="tab-button" data-tab="new-distribution">توزيع جديد</button> <!-- Or use a modal -->
+                </div>
+
+                 <!-- Tab Content: Distribution List -->
+                <div id="distribution-list" class="tab-content active">
+                    <div class="page-header flex justify-between items-center mb-4">
+                        <h3 class="page-title text-xl">قائمة التوزيعات</h3>
+                         <button id="add-distribution-modal-btn" class="btn btn-primary">
+                            <i class="fas fa-plus"></i>
+                            <span>إضافة توزيع جديد</span>
+                        </button>
+                    </div>
+
+                    <!-- Search and Filter Bar -->
+                    <div class="card mb-4">
+                        <div class="flex flex-wrap gap-4 items-center">
+                            <div class="flex-grow relative">
+                                <input type="text" id="search-input" class="form-control pr-10" placeholder="بحث بالعميل أو التاريخ...">
+                                <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                            </div>
+                             <div class="form-group">
+                                <label for="filter-date-from" class="form-label">من تاريخ</label>
+                                <input type="date" id="filter-date-from" class="form-control">
+                            </div>
+                             <div class="form-group">
+                                <label for="filter-date-to" class="form-label">إلى تاريخ</label>
+                                <input type="date" id="filter-date-to" class="form-control">
+                            </div>
+                            <button id="search-btn" class="btn btn-secondary self-end mb-3">
+                                <i class="fas fa-search"></i>
+                                <span>بحث</span>
+                            </button>
+                            <button id="export-excel-btn" class="btn btn-secondary bg-green-600 hover:bg-green-700 text-white self-end mb-3">
+                                <i class="fas fa-file-excel"></i>
+                                <span>تصدير Excel</span>
+                            </button>
+                            <button id="export-pdf-btn" class="btn btn-secondary bg-red-600 hover:bg-red-700 text-white self-end mb-3">
+                                <i class="fas fa-file-pdf"></i>
+                                <span>تصدير PDF</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Distributions Table -->
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>رقم الفاتورة</th>
+                                    <th>التاريخ</th>
+                                    <th>العميل</th>
+                                    <th>إجمالي الكمية</th>
+                                    <th>الإجمالي</th>
+                                    <th>المدفوع</th>
+                                    <th>المتبقي</th>
+                                    <th>الحالة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="distributions-table-body">
+                                <!-- سيتم إضافة البيانات ديناميكياً هنا -->
+                            </tbody>
+                        </table>
+                    </div>
+                     <!-- Pagination (Optional) -->
+                     <div id="pagination-controls" class="flex justify-center mt-4">
+                         <!-- أزرار التصفح ستضاف هنا -->
+                     </div>
+                </div>
+
+                 <!-- Tab Content: New Distribution (Consider using a modal instead) -->
+                <div id="new-distribution" class="tab-content">
+                    <!-- This tab might be better implemented as a modal triggered by the 'Add' button -->
+                    <h3 class="page-title text-xl mb-4">إنشاء فاتورة توزيع جديدة</h3>
+                    <!-- Form content would go here if not using a modal -->
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Add/Edit Distribution (Sales Invoice) Modal -->
+    <div id="distribution-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center" style="display: none; z-index: 100;">
+        <div class="card w-full max-w-4xl mx-auto">
+            <div class="card-header flex justify-between items-center">
+                <h4 id="modal-title" class="card-title">إضافة فاتورة توزيع</h4>
+                <button class="close-modal-btn text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="distribution-form">
+                    <input type="hidden" id="distribution-id">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        <div class="form-group">
+                            <label for="invoice-number" class="form-label">رقم الفاتورة</label>
+                            <input type="text" id="invoice-number" class="form-control" disabled> <!-- Auto-generated or disabled -->
+                        </div>
+                        <div class="form-group">
+                            <label for="invoice-date" class="form-label">تاريخ الفاتورة <span class="text-red-500">*</span></label>
+                            <input type="date" id="invoice-date" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="customer-id" class="form-label">العميل <span class="text-red-500">*</span></label>
+                            <select id="customer-id" class="form-control" required>
+                                <option value="">اختر العميل...</option>
+                                <!-- سيتم إضافة الخيارات ديناميكياً -->
+                            </select>
+                        </div>
+                         <div class="form-group">
+                            <label for="vehicle-id" class="form-label">السيارة</label>
+                            <select id="vehicle-id" class="form-control">
+                                <option value="">اختر السيارة...</option>
+                                <!-- سيتم إضافة الخيارات ديناميكياً -->
+                            </select>
+                        </div>
+                         <div class="form-group">
+                            <label for="employee-id" class="form-label">الموظف المسؤول</label>
+                            <select id="employee-id" class="form-control">
+                                <option value="">اختر الموظف...</option>
+                                <!-- سيتم إضافة الخيارات ديناميكياً -->
+                            </select>
+                        </div>
+                         <div class="form-group">
+                            <label for="invoice-status" class="form-label">حالة الفاتورة</label>
+                            <select id="invoice-status" class="form-control">
+                                <option value="pending">معلقة</option>
+                                <option value="paid">مدفوعة</option>
+                                <option value="partial">مدفوعة جزئياً</option>
+                                <option value="cancelled">ملغاة</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <h5 class="text-lg font-semibold mb-2 border-t pt-3">بنود الفاتورة</h5>
+                    <div class="table-container mb-4">
+                        <table class="table" id="invoice-items-table">
+                            <thead>
+                                <tr>
+                                    <th>نوع الكتكوت <span class="text-red-500">*</span></th>
+                                    <th>الكمية <span class="text-red-500">*</span></th>
+                                    <th>السعر <span class="text-red-500">*</span></th>
+                                    <th>الإجمالي</th>
+                                    <th>ملاحظات</th>
+                                    <th><button type="button" id="add-item-row" class="btn btn-sm btn-success px-2 py-1"><i class="fas fa-plus"></i></button></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- سيتم إضافة صفوف البنود هنا -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 border-t pt-3">
+                         <div class="form-group">
+                            <label for="total-amount" class="form-label">إجمالي الفاتورة</label>
+                            <input type="number" id="total-amount" class="form-control" disabled>
+                        </div>
+                         <div class="form-group">
+                            <label for="amount-paid" class="form-label">المبلغ المدفوع</label>
+                            <input type="number" step="0.01" id="amount-paid" class="form-control" value="0">
+                        </div>
+                         <div class="form-group">
+                            <label for="amount-due" class="form-label">المبلغ المتبقي</label>
+                            <input type="number" id="amount-due" class="form-control" disabled>
+                        </div>
+                     </div>
+
+                     <div class="form-group mb-4">
+                        <label for="invoice-notes" class="form-label">ملاحظات الفاتورة</label>
+                        <textarea id="invoice-notes" class="form-control" rows="2"></textarea>
+                    </div>
+
+                    <div class="modal-footer mt-4 flex justify-end gap-2">
+                        <button type="button" class="btn btn-secondary bg-gray-300 text-gray-800 hover:bg-gray-400 close-modal-btn">إلغاء</button>
+                        <button type="submit" id="save-distribution-btn" class="btn btn-primary">حفظ الفاتورة</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="./js/chick-distribution.js"></script>
+</body>
+</html>

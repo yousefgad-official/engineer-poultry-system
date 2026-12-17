@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <script src="./js/bridge.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الشكاوى والمقترحات - المهندس للإنتاج الداجني</title>
+    <!-- Include Font Awesome for icons -->
+    <link rel="stylesheet" href="./vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="./styles/tailwind.css">
+    <link rel="stylesheet" href="./styles/main.css">
+    <style>
+        /* Custom styles for complaints page */
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-align: center;
+            min-width: 80px;
+        }
+        
+        .status-new {
+            background-color: rgba(52, 152, 219, 0.2);
+            color: var(--primary-color);
+        }
+        
+        .status-in-progress {
+            background-color: rgba(243, 156, 18, 0.2);
+            color: var(--warning-color);
+        }
+        
+        .status-resolved {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: var(--success-color);
+        }
+        
+        .status-rejected {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: var(--danger-color);
+        }
+        
+        .priority-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-align: center;
+            min-width: 80px;
+        }
+        
+        .priority-low {
+            background-color: rgba(52, 152, 219, 0.2);
+            color: var(--primary-color);
+        }
+        
+        .priority-medium {
+            background-color: rgba(243, 156, 18, 0.2);
+            color: var(--warning-color);
+        }
+        
+        .priority-high {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: var(--danger-color);
+        }
+        
+        .complaint-card {
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            background-color: var(--white);
+        }
+        
+        .complaint-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .complaint-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .complaint-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: var(--text-dark);
+        }
+        
+        .complaint-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        
+        .complaint-description {
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .complaint-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .complaint-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .statistics-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .timeline {
+            margin-top: 20px;
+            padding-right: 20px;
+            border-right: 2px solid var(--border-color);
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-bottom: 20px;
+            padding-right: 20px;
+        }
+        
+        .timeline-item:before {
+            content: '';
+            position: absolute;
+            right: -30px;
+            top: 0;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            border: 3px solid white;
+        }
+        
+        .timeline-date {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+        
+        .timeline-content {
+            background-color: var(--bg-light);
+            padding: 10px;
+            border-radius: var(--border-radius-sm);
+        }
+        
+        .timeline-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .timeline-text {
+            font-size: 0.9rem;
+        }
+        
+        .comment-section {
+            margin-top: 20px;
+        }
+        
+        .comment {
+            background-color: var(--bg-light);
+            padding: 10px;
+            border-radius: var(--border-radius-sm);
+            margin-bottom: 10px;
+        }
+        
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .comment-author {
+            font-weight: bold;
+        }
+        
+        .comment-date {
+            color: var(--text-light);
+        }
+        
+        .comment-text {
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <img src="assets/logo.png" alt="شعار المهندس" class="sidebar-logo">
+                <h1 class="sidebar-title">المهندس للإنتاج الداجني</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="sidebar-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>لوحة التحكم</span>
+                </a>
+                <a href="suppliers.html" class="sidebar-item">
+                    <i class="fas fa-truck-loading"></i>
+                    <span>الموردين</span>
+                </a>
+                <a href="customers.html" class="sidebar-item">
+                    <i class="fas fa-users"></i>
+                    <span>العملاء</span>
+                </a>
+                 <a href="chick-prices.html" class="sidebar-item">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>أسعار الكتاكيت</span>
+                </a>
+                <a href="chick-distribution.html" class="sidebar-item">
+                    <i class="fas fa-truck"></i>
+                    <span>توزيع الكتاكيت</span>
+                </a>
+                 <a href="invoices.html" class="sidebar-item">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>الفواتير</span>
+                </a>
+                 <a href="expenses.html" class="sidebar-item">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>المصروفات</span>
+                </a>
+                <a href="bank-accounts.html" class="sidebar-item">
+                    <i class="fas fa-university"></i>
+                    <span>الحسابات البنكية</span>
+                </a>
+                <a href="vehicles.html" class="sidebar-item">
+                    <i class="fas fa-car"></i>
+                    <span>السيارات والأصول</span>
+                </a>
+                <a href="employees.html" class="sidebar-item">
+                    <i class="fas fa-users-cog"></i>
+                    <span>الموظفين</span>
+                </a>
+                 <a href="reports.html" class="sidebar-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>التقارير</span>
+                </a>
+                 <a href="complaints.html" class="sidebar-item active">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>الشكاوى والمقترحات</span>
+                </a>
+                 <a href="supplier-evaluation.html" class="sidebar-item">
+                    <i class="fas fa-star"></i>
+                    <span>تقييم الموردين</span>
+                </a>
+                 <a href="notifications.html" class="sidebar-item">
+                    <i class="fas fa-bell"></i>
+                    <span>الإشعارات</span>
+                </a>
+                <a href="settings.html" class="sidebar-item">
+                    <i class="fas fa-cog"></i>
+                    <span>الإعدادات</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                تم تطويره بواسطة يوسف جاد<br>
+                للدعم: 01145849279
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content-wrapper">
+            <!-- Header -->
+            <header class="header">
+                <h2 class="header-title">الشكاوى والمقترحات</h2>
+                <div class="user-info">
+                    <span id="user-fullname">اسم المستخدم</span>
+                    <button id="logout-button" class="btn btn-logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>تسجيل الخروج</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="content-container">
+                <!-- Tabs -->
+                <div class="tabs mb-4">
+                    <button class="tab active" data-tab="complaints">الشكاوى</button>
+                    <button class="tab" data-tab="suggestions">المقترحات</button>
+                    <button class="tab" data-tab="statistics">الإحصائيات</button>
+                </div>
+                
+                <!-- Complaints Tab -->
+                <div class="tab-content active" id="complaints-tab">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h3 class="card-title">إدارة الشكاوى</h3>
+                        </div>
+                        <div class="card-body">
+                            <!-- Actions Bar -->
+                            <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
+                                <div class="flex gap-2 flex-wrap">
+                                    <button id="add-complaint-btn" class="btn btn-primary">
+                                        <i class="fas fa-plus"></i>
+                                        <span>إضافة شكوى جديدة</span>
+                                    </button>
+                                    <select id="status-filter" class="form-control w-auto">
+                                        <option value="all">جميع الحالات</option>
+                                        <option value="new">جديدة</option>
+                                        <option value="in-progress">قيد المعالجة</option>
+                                        <option value="resolved">تم الحل</option>
+                                        <option value="rejected">مرفوضة</option>
+                                    </select>
+                                    <select id="priority-filter" class="form-control w-auto">
+                                        <option value="all">جميع الأولويات</option>
+                                        <option value="high">عالية</option>
+                                        <option value="medium">متوسطة</option>
+                                        <option value="low">منخفضة</option>
+                                    </select>
+                                </div>
+                                <div class="search-container w-full md:w-auto">
+                                    <input type="text" id="search-complaints" class="form-control" placeholder="بحث في الشكاوى...">
+                                </div>
+                            </div>
+                            
+                            <!-- Complaints List -->
+                            <div id="complaints-list">
+                                <div class="complaint-card">
+                                    <div class="complaint-header">
+                                        <div class="complaint-title">مشكلة في توصيل الكتاكيت</div>
+                                        <div class="flex gap-2">
+                                            <span class="status-badge status-in-progress">قيد المعالجة</span>
+                                            <span class="priority-badge priority-high">أولوية عالية</span>
+                                        </div>
+                                    </div>
+                                    <div class="complaint-meta">
+                                        <div>العميل: أحمد محمد</div>
+                                        <div>تاريخ الإبلاغ: 15/05/2025</div>
+                                    </div>
+                                    <div class="complaint-description">
+                                        تأخر توصيل الكتاكيت عن الموعد المحدد بيومين مما تسبب في خسائر مادية.
+                                    </div>
+                                    <div class="complaint-footer">
+                                        <div>المسؤول: محمد علي</div>
+                                        <div class="complaint-actions">
+                                            <button class="btn btn-sm btn-secondary view-complaint" data-id="1">
+                                                <i class="fas fa-eye"></i>
+                                                <span>عرض</span>
+                                            </button>
+                                            <button class="btn btn-sm btn-primary edit-complaint" data-id="1">
+                                                <i class="fas fa-edit"></i>
+                                                <span>تعديل</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="complaint-card">
+                                    <div class="complaint-header">
+                                        <div class="complaint-title">جودة الكتاكيت غير مناسبة</div>
+                                        <div class="flex gap-2">
+                                            <span class="status-badge status-new">جديدة</span>
+                                            <span class="priority-badge priority-medium">أولوية متوسطة</span>
+                                        </div>
+                                    </div>
+                                    <div class="complaint-meta">
+                                        <div>العميل: محمود أحمد</div>
+                                        <div>تاريخ الإبلاغ: 18/05/2025</div>
+                                    </div>
+                                    <div class="complaint-description">
+                                        الكتاكيت المستلمة ضعيفة وبعضها نافق، وهذا يختلف عن الجودة المتفق عليها.
+                                    </div>
+                                    <div class="complaint-footer">
+                                        <div>المسؤول: غير محدد</div>
+                                        <div class="complaint-actions">
+                                            <button class="btn btn-sm btn-secondary view-complaint" data-id="2">
+                                                <i class="fas fa-eye"></i>
+                                                <span>عرض</span>
+                                            </button>
+                                            <button class="btn btn-sm btn-primary edit-complaint" data-id="2">
+                                                <i class="fas fa-edit"></i>
+                                                <span>تعديل</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="complaint-card">
+                                    <div class="complaint-header">
+                                        <div class="complaint-title">خطأ في الفاتورة</div>
+                                        <div class="flex gap-2">
+                                            <span class="status-badge status-resolved">تم الحل</span>
+                                            <span class="priority-badge priority-low">أولوية منخفضة</span>
+                                        </div>
+                                    </div>
+                                    <div class="complaint-meta">
+                                        <div>العميل: علي حسن</div>
+                                        <div>تاريخ الإبلاغ: 10/05/2025</div>
+                                    </div>
+                                    <div class="complaint-description">
+                                        هناك خطأ في حساب الكميات في الفاتورة رقم 1234.
+                                    </div>
+                                    <div class="complaint-footer">
+                                        <div>المسؤول: سارة أحمد</div>
+                                        <div class="complaint-actions">
+                                            <button class="btn btn-sm btn-secondary view-complaint" data-id="3">
+                                                <i class="fas fa-eye"></i>
+                                                <span>عرض</span>
+                                            </button>
+                                            <button class="btn btn-sm btn-primary edit-complaint" data-id="3">
+                                                <i class="fas fa-edit"></i>
+                                                <span>تعديل</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Suggestions Tab -->
+                <div class="tab-content" id="suggestions-tab">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h3 class="card-title">إدارة المقترحات</h3>
+                        </div>
+                        <div class="card-body">
+                            <!-- Actions Bar -->
+                            <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
+                                <div class="flex gap-2 flex-wrap">
+                                    <button id="add-suggestion-btn" class="btn btn-primary">
+                                        <i class="fas fa-plus"></i>
+                                        <span>إضافة مقترح جديد</span>
+                                    </button>
+                                    <select id="suggestion-status-filter" class="form-control w-auto">
+                                        <option value="all">جميع الحالات</option>
+                                        <option value="new">جديد</option>
+                                        <option value="under-review">قيد المراجعة</option>
+                                        <option value="approved">تمت الموافقة</option>
+                                        <option value="rejected">مرفوض</option>
+                                    </select>
+                                </div>
+                                <div class="search-container w-full md:w-auto">
+                                    <input type="text" id="search-suggestions" class="form-control" placeholder="بحث في المقترحات...">
+                                </div>
+                            </div>
+                            
+                            <!-- Suggestions List -->
+                            <div id="suggestions-list">
+                                <div class="complaint-card">
+                                    <div class="complaint-header">
+                                        <div class="complaint-title">إضافة خدمة توصيل للمناطق البعيدة</div>
+                                        <div class="flex gap-2">
+                                            <span class="status-badge status-in-progress">قيد المراجعة</span>
+                                        </div>
+                                    </div>
+                                    <div class="complaint-meta">
+                                        <div>المقترح من: محمد علي</div>
+                                        <div>تاريخ الاقتراح: 12/05/2025</div>
+                                    </div>
+                                    <div class="complaint-description">
+                                        إضافة خدمة توصيل للمناطق البعيدة بتكلفة إضافية لزيادة قاعدة العملاء.
+                                    </div>
+                                    <div class="complaint-footer">
+                                        <div>المسؤول: أحمد محمد</div>
+                                        <div class="complaint-actions">
+                                            <button class="btn btn-sm btn-secondary view-suggestion" data-id="1">
+                                                <i class="fas fa-eye"></i>
+                                                <span>عرض</span>
+                                            </button>
+                                            <button class="btn btn-sm btn-primary edit-suggestion" data-id="1">
+                                                <i class="fas fa-edit"></i>
+                                                <span>تعديل</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="complaint-card">
+                                    <div class="complaint-header">
+                                        <div class="complaint-title">تطبيق نظام مكافآت للعملاء المنتظمين</div>
+                                        <div class="flex gap-2">
+                                            <span class="status-badge status-resolved">تمت الموافقة</span>
+                                        </div>
+                                    </div>
+                                    <div class="complaint-meta">
+                                        <div>المقترح من: سارة أحمد</div>
+                                        <div>تاريخ الاقتراح: 05/05/2025</div>
+                                    </div>
+                                    <div class="complaint-description">
+                                        تطبيق نظام مكافآت للعملاء المنتظمين يتضمن خصومات على الطلبات المستقبلية.
+                                    </div>
+                                    <div class="complaint-footer">
+                                        <div>المسؤول: أحمد محمد</div>
+                                        <div class="complaint-actions">
+                                            <button class="btn btn-sm btn-secondary view-suggestion" data-id="2">
+                                                <i class="fas fa-eye"></i>
+                                                <span>عرض</span>
+                                            </button>
+                                            <button class="btn btn-sm btn-primary edit-suggestion" data-id="2">
+                                                <i class="fas fa-edit"></i>
+                                                <span>تعديل</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Statistics Tab -->
+                <div class="tab-content" id="statistics-tab">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h3 class="card-title">إحصائيات الشكاوى والمقترحات</h3>
+                        </div>
+                        <div class="card-body">
+                            <!-- Statistics Cards -->
+                            <div class="statistics-cards">
+                                <div class="stat-card">
+                                    <div class="stat-value">15</div>
+                                    <div class="stat-label">إجمالي الشكاوى</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value">8</div>
+                                    <div class="stat-label">الشكاوى المحلولة</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value">5</div>
+                                    <div class="stat-label">قيد المعالجة</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value">2</div>
+                                    <div class="stat-label">شكاوى جديدة</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value">7</div>
+                                    <div class="stat-label">إجمالي المقترحات</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value">3</div>
+                                    <div class="stat-label">مقترحات تمت الموافقة عليها</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Charts -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h4 class="card-title">توزيع الشكاوى حسب الحالة</h4>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="chart-container" id="complaints-status-chart">
+                                            <!-- Chart will be rendered here -->
+                                            <div class="flex justify-center items-center h-full text-gray-500">
+                                                <p>الرسم البياني لتوزيع الشكاوى حسب الحالة</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h4 class="card-title">توزيع الشكاوى حسب الأولوية</h4>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="chart-container" id="complaints-priority-chart">
+                                            <!-- Chart will be rendered here -->
+                                            <div class="flex justify-center items-center h-full text-gray-500">
+                                                <p>الرسم البياني لتوزيع الشكاوى حسب الأولوية</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Complaint Modal -->
+                <div id="complaint-modal" class="modal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3 id="complaint-modal-title" class="modal-title">إضافة شكوى جديدة</h3>
+                            <button class="modal-close">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="complaint-form">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="form-group">
+                                        <label for="complaint-title" class="form-label">عنوان الشكوى</label>
+                                        <input type="text" id="complaint-title" name="complaint-title" class="form-control">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="complaint-customer" class="form-label">العميل</label>
+                                        <select id="complaint-customer" name="complaint-customer" class="form-control">
+                                            <option value="">اختر العميل</option>
+                                            <option value="1">أحمد محمد</option>
+                                            <option value="2">محمود أحمد</option>
+                                            <option value="3">علي حسن</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="complaint-priority" class="form-label">الأولوية</label>
+                                        <select id="complaint-priority" name="complaint-priority" class="form-control">
+                                            <option value="low">منخفضة</option>
+                                            <option value="medium">متوسطة</option>
+                                            <option value="high">عالية</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="complaint-status" class="form-label">الحالة</label>
+                                        <select id="complaint-status" name="complaint-status" class="form-control">
+                                            <option value="new">جديدة</option>
+                                            <option value="in-progress">قيد المعالجة</option>
+                                            <option value="resolved">تم الحل</option>
+                                            <option value="rejected">مرفوضة</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="complaint-description" class="form-label">وصف الشكوى</label>
+                                    <textarea id="complaint-description" name="complaint-description" class="form-control" rows="4"></textarea>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="complaint-assignee" class="form-label">المسؤول</label>
+                                    <select id="complaint-assignee" name="complaint-assignee" class="form-control">
+                                        <option value="">غير محدد</option>
+                                        <option value="1">أحمد محمد</option>
+                                        <option value="2">محمد علي</option>
+                                        <option value="3">سارة أحمد</option>
+                                    </select>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="modal-footer">
+                            <button id="save-complaint-btn" class="btn btn-primary">حفظ</button>
+                            <button class="btn btn-secondary modal-close">إلغاء</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Suggestion Modal -->
+                <div id="suggestion-modal" class="modal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3 id="suggestion-modal-title" class="modal-title">إضافة مقترح جديد</h3>
+                            <button class="modal-close">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="suggestion-form">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="form-group">
+                                        <label for="suggestion-title" class="form-label">عنوان المقترح</label>
+                                        <input type="text" id="suggestion-title" name="suggestion-title" class="form-control">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="suggestion-submitter" class="form-label">المقترح من</label>
+                                        <input type="text" id="suggestion-submitter" name="suggestion-submitter" class="form-control">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="suggestion-status" class="form-label">الحالة</label>
+                                        <select id="suggestion-status" name="suggestion-status" class="form-control">
+                                            <option value="new">جديد</option>
+                                            <option value="under-review">قيد المراجعة</option>
+                                            <option value="approved">تمت الموافقة</option>
+                                            <option value="rejected">مرفوض</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="suggestion-assignee" class="form-label">المسؤول</label>
+                                        <select id="suggestion-assignee" name="suggestion-assignee" class="form-control">
+                                            <option value="">غير محدد</option>
+                                            <option value="1">أحمد محمد</option>
+                                            <option value="2">محمد علي</option>
+                                            <option value="3">سارة أحمد</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="suggestion-description" class="form-label">وصف المقترح</label>
+                                    <textarea id="suggestion-description" name="suggestion-description" class="form-control" rows="4"></textarea>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="suggestion-benefits" class="form-label">الفوائد المتوقعة</label>
+                                    <textarea id="suggestion-benefits" name="suggestion-benefits" class="form-control" rows="3"></textarea>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="modal-footer">
+                            <button id="save-suggestion-btn" class="btn btn-primary">حفظ</button>
+                            <button class="btn btn-secondary modal-close">إلغاء</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- View Complaint Modal -->
+                <div id="view-complaint-modal" class="modal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3 id="view-complaint-title" class="modal-title">تفاصيل الشكوى</h3>
+                            <button class="modal-close">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                <div>
+                                    <h4 class="font-bold mb-2">معلومات الشكوى</h4>
+                                    <p><strong>العميل:</strong> <span id="view-complaint-customer"></span></p>
+                                    <p><strong>تاريخ الإبلاغ:</strong> <span id="view-complaint-date"></span></p>
+                                    <p><strong>الحالة:</strong> <span id="view-complaint-status"></span></p>
+                                    <p><strong>الأولوية:</strong> <span id="view-complaint-priority"></span></p>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold mb-2">معلومات المعالجة</h4>
+                                    <p><strong>المسؤول:</strong> <span id="view-complaint-assignee"></span></p>
+                                    <p><strong>تاريخ آخر تحديث:</strong> <span id="view-complaint-update-date"></span></p>
+                                    <p><strong>الوقت المستغرق:</strong> <span id="view-complaint-time"></span></p>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <h4 class="font-bold mb-2">وصف الشكوى</h4>
+                                <div id="view-complaint-description" class="p-3 bg-gray-50 rounded"></div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <h4 class="font-bold mb-2">سجل الإجراءات</h4>
+                                <div class="timeline">
+                                    <div class="timeline-item">
+                                        <div class="timeline-date">15/05/2025 10:30</div>
+                                        <div class="timeline-content">
+                                            <div class="timeline-title">تم استلام الشكوى</div>
+                                            <div class="timeline-text">تم تسجيل الشكوى في النظام</div>
+                                        </div>
+                                    </div>
+                                    <div class="timeline-item">
+                                        <div class="timeline-date">15/05/2025 14:45</div>
+                                        <div class="timeline-content">
+                                            <div class="timeline-title">تم تعيين مسؤول</div>
+                                            <div class="timeline-text">تم تعيين محمد علي كمسؤول عن الشكوى</div>
+                                        </div>
+                                    </div>
+                                    <div class="timeline-item">
+                                        <div class="timeline-date">16/05/2025 09:15</div>
+                                        <div class="timeline-content">
+                                            <div class="timeline-title">بدء المعالجة</div>
+                                            <div class="timeline-text">تم البدء في معالجة الشكوى والتواصل مع العميل</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="comment-section">
+                                <h4 class="font-bold mb-2">التعليقات</h4>
+                                <div class="comments-list">
+                                    <div class="comment">
+                                        <div class="comment-header">
+                                            <div class="comment-author">محمد علي</div>
+                                            <div class="comment-date">16/05/2025 09:20</div>
+                                        </div>
+                                        <div class="comment-text">
+                                            تم التواصل مع العميل وشرح سبب التأخير، وتم الاتفاق على تعويض مناسب.
+                                        </div>
+                                    </div>
+                                    <div class="comment">
+                                        <div class="comment-header">
+                                            <div class="comment-author">أحمد محمد (العميل)</div>
+                                            <div class="comment-date">16/05/2025 10:15</div>
+                                        </div>
+                                        <div class="comment-text">
+                                            أشكركم على سرعة الاستجابة والتعويض المقدم.
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="add-comment mt-4">
+                                    <h4 class="font-bold mb-2">إضافة تعليق</h4>
+                                    <textarea id="new-comment" class="form-control mb-2" rows="3" placeholder="اكتب تعليقك هنا..."></textarea>
+                                    <button id="add-comment-btn" class="btn btn-primary">
+                                        <i class="fas fa-comment"></i>
+                                        <span>إضافة تعليق</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button id="update-status-btn" class="btn btn-primary">تحديث الحالة</button>
+                            <button class="btn btn-secondary modal-close">إغلاق</button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // --- Global Variables & Elements --- 
+        const logoutButton = document.getElementById("logout-button");
+        const userFullNameSpan = document.getElementById("user-fullname");
+        const tabs = document.querySelectorAll(".tab");
+        const tabContents = document.querySelectorAll(".tab-content");
+        
+        // Modals
+        const complaintModal = document.getElementById("complaint-modal");
+        const suggestionModal = document.getElementById("suggestion-modal");
+        const viewComplaintModal = document.getElementById("view-complaint-modal");
+        
+        // Buttons
+        const addComplaintBtn = document.getElementById("add-complaint-btn");
+        const addSuggestionBtn = document.getElementById("add-suggestion-btn");
+        const saveComplaintBtn = document.getElementById("save-complaint-btn");
+        const saveSuggestionBtn = document.getElementById("save-suggestion-btn");
+        const addCommentBtn = document.getElementById("add-comment-btn");
+        const updateStatusBtn = document.getElementById("update-status-btn");
+        
+        // Close modal buttons
+        const modalCloseButtons = document.querySelectorAll(".modal-close");
+        
+        // View and edit buttons
+        const viewComplaintButtons = document.querySelectorAll(".view-complaint");
+        const editComplaintButtons = document.querySelectorAll(".edit-complaint");
+        const viewSuggestionButtons = document.querySelectorAll(".view-suggestion");
+        const editSuggestionButtons = document.querySelectorAll(".edit-suggestion");
+
+        // --- Load User Info --- 
+        const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+        if (currentUser && currentUser.fullName) {
+            userFullNameSpan.textContent = currentUser.fullName;
+        } else {
+            userFullNameSpan.textContent = "مستخدم"; // Default
+        }
+
+        // --- Logout --- 
+        logoutButton.addEventListener("click", () => {
+            sessionStorage.removeItem("currentUser");
+            ipcRenderer.send("logout");
+            window.location.href = "login.html";
+        });
+
+        // --- Sidebar Active State --- 
+        setActiveSidebarItem();
+        function setActiveSidebarItem() {
+            const currentPath = window.location.pathname.split("/").pop();
+            document.querySelectorAll(".sidebar-item").forEach(item => {
+                item.classList.toggle("active", item.getAttribute("href") === currentPath);
+            });
+        }
+
+        // --- Tab Handling --- 
+        tabs.forEach(tab => {
+            tab.addEventListener("click", () => {
+                // Remove active class from all tabs
+                tabs.forEach(t => t.classList.remove("active"));
+                // Add active class to clicked tab
+                tab.classList.add("active");
+                
+                // Hide all tab contents
+                tabContents.forEach(content => {
+                    content.style.display = "none";
+                });
+                
+                // Show the selected tab content
+                const tabId = tab.getAttribute("data-tab") + "-tab";
+                document.getElementById(tabId).style.display = "block";
+            });
+        });
+
+        // --- Modal Handling --- 
+        // Open complaint modal
+        addComplaintBtn.addEventListener("click", () => {
+            document.getElementById("complaint-modal-title").textContent = "إضافة شكوى جديدة";
+            document.getElementById("complaint-form").reset();
+            complaintModal.style.display = "flex";
+        });
+        
+        // Open suggestion modal
+        addSuggestionBtn.addEventListener("click", () => {
+            document.getElementById("suggestion-modal-title").textContent = "إضافة مقترح جديد";
+            document.getElementById("suggestion-form").reset();
+            suggestionModal.style.display = "flex";
+        });
+        
+        // Close modals
+        modalCloseButtons.forEach(button => {
+            button.addEventListener("click", () => {
+                complaintModal.style.display = "none";
+                suggestionModal.style.display = "none";
+                viewComplaintModal.style.display = "none";
+            });
+        });
+        
+        // Close modal when clicking outside
+        window.addEventListener("click", (event) => {
+            if (event.target === complaintModal) {
+                complaintModal.style.display = "none";
+            }
+            if (event.target === suggestionModal) {
+                suggestionModal.style.display = "none";
+            }
+            if (event.target === viewComplaintModal) {
+                viewComplaintModal.style.display = "none";
+            }
+        });
+
+        // --- View Complaint --- 
+        viewComplaintButtons.forEach(button => {
+            button.addEventListener("click", () => {
+                const complaintId = button.getAttribute("data-id");
+                
+                // In a real implementation, you would fetch the complaint data from the database
+                // For now, we'll use hardcoded data
+                let complaintData;
+                if (complaintId === "1") {
+                    complaintData = {
+                        title: "مشكلة في توصيل الكتاكيت",
+                        customer: "أحمد محمد",
+                        date: "15/05/2025",
+                        status: "قيد المعالجة",
+                        priority: "أولوية عالية",
+                        assignee: "محمد علي",
+                        updateDate: "16/05/2025",
+                        time: "يوم واحد",
+                        description: "تأخر توصيل الكتاكيت عن الموعد المحدد بيومين مما تسبب في خسائر مادية."
+                    };
+                } else if (complaintId === "2") {
+                    complaintData = {
+                        title: "جودة الكتاكيت غير مناسبة",
+                        customer: "محمود أحمد",
+                        date: "18/05/2025",
+                        status: "جديدة",
+                        priority: "أولوية متوسطة",
+                        assignee: "غير محدد",
+                        updateDate: "18/05/2025",
+                        time: "أقل من يوم",
+                        description: "الكتاكيت المستلمة ضعيفة وبعضها نافق، وهذا يختلف عن الجودة المتفق عليها."
+                    };
+                } else if (complaintId === "3") {
+                    complaintData = {
+                        title: "خطأ في الفاتورة",
+                        customer: "علي حسن",
+                        date: "10/05/2025",
+                        status: "تم الحل",
+                        priority: "أولوية منخفضة",
+                        assignee: "سارة أحمد",
+                        updateDate: "12/05/2025",
+                        time: "يومان",
+                        description: "هناك خطأ في حساب الكميات في الفاتورة رقم 1234."
+                    };
+                }
+                
+                // Update modal content
+                document.getElementById("view-complaint-title").textContent = complaintData.title;
+                document.getElementById("view-complaint-customer").textContent = complaintData.customer;
+                document.getElementById("view-complaint-date").textContent = complaintData.date;
+                document.getElementById("view-complaint-status").textContent = complaintData.status;
+                document.getElementById("view-complaint-priority").textContent = complaintData.priority;
+                document.getElementById("view-complaint-assignee").textContent = complaintData.assignee;
+                document.getElementById("view-complaint-update-date").textContent = complaintData.updateDate;
+                document.getElementById("view-complaint-time").textContent = complaintData.time;
+                document.getElementById("view-complaint-description").textContent = complaintData.description;
+                
+                // Show modal
+                viewComplaintModal.style.display = "flex";
+            });
+        });
+
+        // --- Edit Complaint --- 
+        editComplaintButtons.forEach(button => {
+            button.addEventListener("click", () => {
+                const complaintId = button.getAttribute("data-id");
+                
+                // In a real implementation, you would fetch the complaint data from the database
+                // For now, we'll use hardcoded data
+                let complaintData;
+                if (complaintId === "1") {
+                    complaintData = {
+                        title: "مشكلة في توصيل الكتاكيت",
+                        customer: "1", // Customer ID
+                        priority: "high",
+                        status: "in-progress",
+                        description: "تأخر توصيل الكتاكيت عن الموعد المحدد بيومين مما تسبب في خسائر مادية.",
+                        assignee: "2" // Assignee ID
+                    };
+                } else if (complaintId === "2") {
+                    complaintData = {
+                        title: "جودة الكتاكيت غير مناسبة",
+                        customer: "2", // Customer ID
+                        priority: "medium",
+                        status: "new",
+                        description: "الكتاكيت المستلمة ضعيفة وبعضها نافق، وهذا يختلف عن الجودة المتفق عليها.",
+                        assignee: "" // No assignee
+                    };
+                } else if (complaintId === "3") {
+                    complaintData = {
+                        title: "خطأ في الفاتورة",
+                        customer: "3", // Customer ID
+                        priority: "low",
+                        status: "resolved",
+                        description: "هناك خطأ في حساب الكميات في الفاتورة رقم 1234.",
+                        assignee: "3" // Assignee ID
+                    };
+                }
+                
+                // Update form fields
+                document.getElementById("complaint-modal-title").textContent = "تعديل الشكوى";
+                document.getElementById("complaint-title").value = complaintData.title;
+                document.getElementById("complaint-customer").value = complaintData.customer;
+                document.getElementById("complaint-priority").value = complaintData.priority;
+                document.getElementById("complaint-status").value = complaintData.status;
+                document.getElementById("complaint-description").value = complaintData.description;
+                document.getElementById("complaint-assignee").value = complaintData.assignee;
+                
+                // Show modal
+                complaintModal.style.display = "flex";
+            });
+        });
+
+        // --- Save Complaint --- 
+        saveComplaintBtn.addEventListener("click", () => {
+            const complaintData = {
+                title: document.getElementById("complaint-title").value,
+                customer: document.getElementById("complaint-customer").value,
+                priority: document.getElementById("complaint-priority").value,
+                status: document.getElementById("complaint-status").value,
+                description: document.getElementById("complaint-description").value,
+                assignee: document.getElementById("complaint-assignee").value
+            };
+            
+            // Validate form
+            if (!complaintData.title || !complaintData.customer || !complaintData.description) {
+                alert("يرجى ملء جميع الحقول المطلوبة");
+                return;
+            }
+            
+            // In a real implementation, you would send the data to the server
+            ipcRenderer.send("save-complaint", complaintData);
+            
+            // Close modal
+            complaintModal.style.display = "none";
+            
+            // Show success message
+            alert("تم حفظ الشكوى بنجاح");
+            
+            // Reload complaints list
+            loadComplaints();
+        });
+
+        // --- Save Suggestion --- 
+        saveSuggestionBtn.addEventListener("click", () => {
+            const suggestionData = {
+                title: document.getElementById("suggestion-title").value,
+                submitter: document.getElementById("suggestion-submitter").value,
+                status: document.getElementById("suggestion-status").value,
+                assignee: document.getElementById("suggestion-assignee").value,
+                description: document.getElementById("suggestion-description").value,
+                benefits: document.getElementById("suggestion-benefits").value
+            };
+            
+            // Validate form
+            if (!suggestionData.title || !suggestionData.submitter || !suggestionData.description) {
+                alert("يرجى ملء جميع الحقول المطلوبة");
+                return;
+            }
+            
+            // In a real implementation, you would send the data to the server
+            ipcRenderer.send("save-suggestion", suggestionData);
+            
+            // Close modal
+            suggestionModal.style.display = "none";
+            
+            // Show success message
+            alert("تم حفظ المقترح بنجاح");
+            
+            // Reload suggestions list
+            loadSuggestions();
+        });
+
+        // --- Add Comment --- 
+        addCommentBtn.addEventListener("click", () => {
+            const commentText = document.getElementById("new-comment").value;
+            
+            if (!commentText) {
+                alert("يرجى كتابة التعليق");
+                return;
+            }
+            
+            // In a real implementation, you would send the data to the server
+            // For now, we'll just add it to the UI
+            const commentsList = document.querySelector(".comments-list");
+            const now = new Date();
+            const formattedDate = `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()} ${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
+            
+            const newComment = document.createElement("div");
+            newComment.className = "comment";
+            newComment.innerHTML = `
+                <div class="comment-header">
+                    <div class="comment-author">${currentUser?.fullName || "مستخدم"}</div>
+                    <div class="comment-date">${formattedDate}</div>
+                </div>
+                <div class="comment-text">
+                    ${commentText}
+                </div>
+            `;
+            
+            commentsList.appendChild(newComment);
+            
+            // Clear comment input
+            document.getElementById("new-comment").value = "";
+            
+            // Show success message
+            alert("تم إضافة التعليق بنجاح");
+        });
+
+        // --- Update Status --- 
+        updateStatusBtn.addEventListener("click", () => {
+            // In a real implementation, you would show a dropdown to select the new status
+            // For now, we'll just show an alert
+            alert("تم تحديث حالة الشكوى بنجاح");
+        });
+
+        // --- Filter Complaints --- 
+        document.getElementById("status-filter").addEventListener("change", () => {
+            filterComplaints();
+        });
+        
+        document.getElementById("priority-filter").addEventListener("change", () => {
+            filterComplaints();
+        });
+        
+        document.getElementById("search-complaints").addEventListener("input", () => {
+            filterComplaints();
+        });
+        
+        function filterComplaints() {
+            const statusFilter = document.getElementById("status-filter").value;
+            const priorityFilter = document.getElementById("priority-filter").value;
+            const searchQuery = document.getElementById("search-complaints").value.toLowerCase();
+            
+            // In a real implementation, you would send the filters to the server
+            // For now, we'll just simulate filtering
+            console.log(`Filtering complaints: Status=${statusFilter}, Priority=${priorityFilter}, Search=${searchQuery}`);
+        }
+
+        // --- Filter Suggestions --- 
+        document.getElementById("suggestion-status-filter").addEventListener("change", () => {
+            filterSuggestions();
+        });
+        
+        document.getElementById("search-suggestions").addEventListener("input", () => {
+            filterSuggestions();
+        });
+        
+        function filterSuggestions() {
+            const statusFilter = document.getElementById("suggestion-status-filter").value;
+            const searchQuery = document.getElementById("search-suggestions").value.toLowerCase();
+            
+            // In a real implementation, you would send the filters to the server
+            // For now, we'll just simulate filtering
+            console.log(`Filtering suggestions: Status=${statusFilter}, Search=${searchQuery}`);
+        }
+
+        // --- Load Data --- 
+        function loadComplaints() {
+            // In a real implementation, you would fetch the data from the server
+            console.log("Loading complaints...");
+        }
+        
+        function loadSuggestions() {
+            // In a real implementation, you would fetch the data from the server
+            console.log("Loading suggestions...");
+        }
+        
+        function loadStatistics() {
+            // In a real implementation, you would fetch the data from the server
+            console.log("Loading statistics...");
+        }
+
+        // --- Initial Load --- 
+        document.addEventListener("DOMContentLoaded", () => {
+            loadComplaints();
+            loadSuggestions();
+            loadStatistics();
+        });
+        
+        // --- IPC Response Handlers --- 
+        ipcRenderer.on("complaints-loaded", (event, complaints) => {
+            // Update UI with loaded complaints
+            console.log("Complaints loaded:", complaints);
+        });
+        
+        ipcRenderer.on("suggestions-loaded", (event, suggestions) => {
+            // Update UI with loaded suggestions
+            console.log("Suggestions loaded:", suggestions);
+        });
+        
+        ipcRenderer.on("statistics-loaded", (event, statistics) => {
+            // Update UI with loaded statistics
+            console.log("Statistics loaded:", statistics);
+        });
+        
+        ipcRenderer.on("complaint-saved", (event, result) => {
+            if (result.success) {
+                alert("تم حفظ الشكوى بنجاح");
+                loadComplaints();
+            } else {
+                alert("حدث خطأ أثناء حفظ الشكوى");
+            }
+        });
+        
+        ipcRenderer.on("suggestion-saved", (event, result) => {
+            if (result.success) {
+                alert("تم حفظ المقترح بنجاح");
+                loadSuggestions();
+            } else {
+                alert("حدث خطأ أثناء حفظ المقترح");
+            }
+        });
+    </script>
+</body>
+</html>

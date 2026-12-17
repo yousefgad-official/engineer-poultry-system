@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <script src="./js/bridge.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التقارير - المهندس للإنتاج الداجني</title>
+    <!-- Include Font Awesome for icons -->
+    <link rel="stylesheet" href="./vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="./styles/tailwind.css">
+    <link rel="stylesheet" href="./styles/main.css">
+    <style>
+        /* Custom styles for reports page if needed */
+        .report-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .report-tab {
+            padding: 10px 15px;
+            background-color: var(--bg-light);
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+        
+        .report-tab.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .report-preview {
+            margin-top: 20px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            background-color: var(--white);
+        }
+        
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .preview-table th, .preview-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px;
+            text-align: right;
+        }
+        
+        .preview-table th {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+        }
+        
+        .preview-table tfoot {
+            font-weight: bold;
+            background-color: var(--bg-light);
+        }
+        
+        /* Chart container */
+        .chart-container {
+            width: 100%;
+            height: 300px;
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <img src="assets/logo.png" alt="شعار المهندس" class="sidebar-logo">
+                <h1 class="sidebar-title">المهندس للإنتاج الداجني</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="sidebar-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>لوحة التحكم</span>
+                </a>
+                <a href="suppliers.html" class="sidebar-item">
+                    <i class="fas fa-truck-loading"></i>
+                    <span>الموردين</span>
+                </a>
+                <a href="customers.html" class="sidebar-item">
+                    <i class="fas fa-users"></i>
+                    <span>العملاء</span>
+                </a>
+                 <a href="chick-prices.html" class="sidebar-item">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>أسعار الكتاكيت</span>
+                </a>
+                <a href="chick-distribution.html" class="sidebar-item">
+                    <i class="fas fa-truck"></i>
+                    <span>توزيع الكتاكيت</span>
+                </a>
+                 <a href="invoices.html" class="sidebar-item">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>الفواتير</span>
+                </a>
+                 <a href="expenses.html" class="sidebar-item">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>المصروفات</span>
+                </a>
+                <a href="bank-accounts.html" class="sidebar-item">
+                    <i class="fas fa-university"></i>
+                    <span>الحسابات البنكية</span>
+                </a>
+                <a href="vehicles.html" class="sidebar-item">
+                    <i class="fas fa-car"></i>
+                    <span>السيارات والأصول</span>
+                </a>
+                <a href="employees.html" class="sidebar-item">
+                    <i class="fas fa-users-cog"></i>
+                    <span>الموظفين</span>
+                </a>
+                 <a href="reports.html" class="sidebar-item active"> <!-- Active item -->
+                    <i class="fas fa-chart-line"></i>
+                    <span>التقارير</span>
+                </a>
+                 <a href="complaints.html" class="sidebar-item">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>الشكاوى والمقترحات</span>
+                </a>
+                 <a href="supplier-evaluation.html" class="sidebar-item">
+                    <i class="fas fa-star"></i>
+                    <span>تقييم الموردين</span>
+                </a>
+                 <a href="notifications.html" class="sidebar-item">
+                    <i class="fas fa-bell"></i>
+                    <span>الإشعارات</span>
+                </a>
+                <a href="settings.html" class="sidebar-item">
+                    <i class="fas fa-cog"></i>
+                    <span>الإعدادات</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                تم تطويره بواسطة يوسف جاد<br>
+                للدعم: 01145849279
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content-wrapper">
+            <!-- Header -->
+            <header class="header">
+                <h2 class="header-title">التقارير</h2>
+                <div class="user-info">
+                    <span id="user-fullname">اسم المستخدم</span>
+                    <button id="logout-button" class="btn btn-logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>تسجيل الخروج</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="content-container">
+                <!-- Report Tabs -->
+                <div class="report-tabs">
+                    <div class="report-tab active" data-tab="sales">تقارير المبيعات</div>
+                    <div class="report-tab" data-tab="purchases">تقارير المشتريات</div>
+                    <div class="report-tab" data-tab="inventory">تقارير المخزون</div>
+                    <div class="report-tab" data-tab="prices">تقارير الأسعار اليومية</div>
+                    <div class="report-tab" data-tab="distribution">تقارير التوزيع</div>
+                    <div class="report-tab" data-tab="profit-loss">تقارير الأرباح والخسائر</div>
+                    <div class="report-tab" data-tab="customers">تقارير العملاء</div>
+                    <div class="report-tab" data-tab="suppliers">تقارير الموردين</div>
+                    <div class="report-tab" data-tab="bank">تقارير الحسابات البنكية</div>
+                    <div class="report-tab" data-tab="vehicles">تقارير السيارات</div>
+                    <div class="report-tab" data-tab="employees">تقارير الموظفين</div>
+                </div>
+                
+                <!-- Sales Report -->
+                <div class="card mb-4" id="sales-report">
+                    <div class="card-header">
+                        <h3 class="card-title">تقرير المبيعات</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Chart Container -->
+                        <div class="chart-container mb-4" id="sales-chart">
+                            <!-- Chart will be rendered here -->
+                        </div>
+                        
+                        <!-- Filter Form -->
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                            <div class="form-group">
+                                <label for="sales-start-date" class="form-label">من تاريخ</label>
+                                <input type="date" id="sales-start-date" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="sales-end-date" class="form-label">إلى تاريخ</label>
+                                <input type="date" id="sales-end-date" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="sales-customer" class="form-label">العميل</label>
+                                <select id="sales-customer" class="form-control">
+                                    <option value="all">جميع العملاء</option>
+                                    <!-- Options will be loaded dynamically -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="sales-status" class="form-label">حالة الدفع</label>
+                                <select id="sales-status" class="form-control">
+                                    <option value="all">الكل</option>
+                                    <option value="paid">مدفوع</option>
+                                    <option value="unpaid">غير مدفوع</option>
+                                    <option value="partial">مدفوع جزئياً</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="flex justify-end gap-2 mb-4">
+                            <button id="sales-filter-btn" class="btn btn-secondary">
+                                <i class="fas fa-filter"></i>
+                                <span>تصفية</span>
+                            </button>
+                            <button id="sales-excel-btn" class="btn btn-secondary bg-green-600 hover:bg-green-700 text-white">
+                                <i class="fas fa-file-excel"></i>
+                                <span>تصدير Excel</span>
+                            </button>
+                            <button id="sales-pdf-btn" class="btn btn-secondary bg-red-600 hover:bg-red-700 text-white">
+                                <i class="fas fa-file-pdf"></i>
+                                <span>تصدير PDF</span>
+                            </button>
+                        </div>
+                        
+                        <!-- Report Preview -->
+                        <div class="report-preview">
+                            <table class="preview-table">
+                                <thead>
+                                    <tr>
+                                        <th>رقم الفاتورة</th>
+                                        <th>التاريخ</th>
+                                        <th>العميل</th>
+                                        <th>نوع الكتاكيت</th>
+                                        <th>الكمية</th>
+                                        <th>السعر</th>
+                                        <th>الإجمالي</th>
+                                        <th>حالة الدفع</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sales-table-body">
+                                    <!-- Data will be loaded dynamically -->
+                                    <tr>
+                                        <td>1001</td>
+                                        <td>2025-05-15</td>
+                                        <td>أحمد محمد</td>
+                                        <td>نوع أ</td>
+                                        <td>1000</td>
+                                        <td>0.75</td>
+                                        <td>750</td>
+                                        <td>مدفوع</td>
+                                    </tr>
+                                    <tr>
+                                        <td>1002</td>
+                                        <td>2025-05-16</td>
+                                        <td>محمد علي</td>
+                                        <td>نوع ب</td>
+                                        <td>1500</td>
+                                        <td>0.80</td>
+                                        <td>1200</td>
+                                        <td>غير مدفوع</td>
+                                    </tr>
+                                    <tr>
+                                        <td>1003</td>
+                                        <td>2025-05-17</td>
+                                        <td>علي حسن</td>
+                                        <td>نوع أ</td>
+                                        <td>800</td>
+                                        <td>0.75</td>
+                                        <td>600</td>
+                                        <td>مدفوع</td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="6" style="text-align: left; font-weight: bold;">الإجمالي:</td>
+                                        <td id="sales-total">2550</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Purchases Report -->
+                <div class="card mb-4" id="purchases-report" style="display: none;">
+                    <div class="card-header">
+                        <h3 class="card-title">تقرير المشتريات</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Chart Container -->
+                        <div class="chart-container mb-4" id="purchases-chart">
+                            <!-- Chart will be rendered here -->
+                        </div>
+                        
+                        <!-- Filter Form -->
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                            <div class="form-group">
+                                <label for="purchases-start-date" class="form-label">من تاريخ</label>
+                                <input type="date" id="purchases-start-date" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="purchases-end-date" class="form-label">إلى تاريخ</label>
+                                <input type="date" id="purchases-end-date" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="purchases-supplier" class="form-label">المورد</label>
+                                <select id="purchases-supplier" class="form-control">
+                                    <option value="all">جميع الموردين</option>
+                                    <!-- Options will be loaded dynamically -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="purchases-status" class="form-label">حالة الدفع</label>
+                                <select id="purchases-status" class="form-control">
+                                    <option value="all">الكل</option>
+                                    <option value="paid">مدفوع</option>
+                                    <option value="unpaid">غير مدفوع</option>
+                                    <option value="partial">مدفوع جزئياً</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="flex justify-end gap-2 mb-4">
+                            <button id="purchases-filter-btn" class="btn btn-secondary">
+                                <i class="fas fa-filter"></i>
+                                <span>تصفية</span>
+                            </button>
+                            <button id="purchases-excel-btn" class="btn btn-secondary bg-green-600 hover:bg-green-700 text-white">
+                                <i class="fas fa-file-excel"></i>
+                                <span>تصدير Excel</span>
+                            </button>
+                            <button id="purchases-pdf-btn" class="btn btn-secondary bg-red-600 hover:bg-red-700 text-white">
+                                <i class="fas fa-file-pdf"></i>
+                                <span>تصدير PDF</span>
+                            </button>
+                        </div>
+                        
+                        <!-- Report Preview -->
+                        <div class="report-preview">
+                            <table class="preview-table">
+                                <thead>
+                                    <tr>
+                                        <th>رقم الفاتورة</th>
+                                        <th>التاريخ</th>
+                                        <th>المورد</th>
+                                        <th>نوع الكتاكيت</th>
+                                        <th>الكمية</th>
+                                        <th>السعر</th>
+                                        <th>الإجمالي</th>
+                                        <th>حالة الدفع</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="purchases-table-body">
+                                    <!-- Data will be loaded dynamically -->
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="6" style="text-align: left; font-weight: bold;">الإجمالي:</td>
+                                        <td id="purchases-total">0</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Other Reports (Hidden by Default) -->
+                <div class="card mb-4" id="inventory-report" style="display: none;">
+                    <div class="card-header">
+                        <h3 class="card-title">تقرير المخزون</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Content will be similar to other reports -->
+                    </div>
+                </div>
+                
+                <div class="card mb-4" id="prices-report" style="display: none;">
+                    <div class="card-header">
+                        <h3 class="card-title">تقرير الأسعار اليومية</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Content will be similar to other reports -->
+                    </div>
+                </div>
+                
+                <div class="card mb-4" id="distribution-report" style="display: none;">
+                    <div class="card-header">
+                        <h3 class="card-title">تقرير التوزيع</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Content will be similar to other reports -->
+                    </div>
+                </div>
+                
+                <div class="card mb-4" id="profit-loss-report" style="display: none;">
+                    <div class="card-header">
+                        <h3 class="card-title">تقرير الأرباح والخسائر</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Content will be similar to other reports -->
+                    </div>
+                </div>
+                
+                <div class="card mb-4" id="customers-report" style="display: none;">
+                    <div class="card-header">
+                        <h3 class="card-title">تقرير العملاء</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Content will be similar to other reports -->
+                    </div>
+                </div>
+                
+                <div class="card mb-4" id="suppliers-report" style="display: none;">
+                    <div class="card-header">
+                        <h3 class="card-title">تقرير الموردين</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Content will be similar to other reports -->
+                    </div>
+                </div>
+                
+                <div class="card mb-4" id="bank-report" style="display: none;">
+                    <div class="card-header">
+                        <h3 class="card-title">تقرير الحسابات البنكية</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Content will be similar to other reports -->
+                    </div>
+                </div>
+                
+                <div class="card mb-4" id="vehicles-report" style="display: none;">
+                    <div class="card-header">
+                        <h3 class="card-title">تقرير السيارات</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Content will be similar to other reports -->
+                    </div>
+                </div>
+                
+                <div class="card mb-4" id="employees-report" style="display: none;">
+                    <div class="card-header">
+                        <h3 class="card-title">تقرير الموظفين</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Content will be similar to other reports -->
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // --- Global Variables & Elements --- 
+        const logoutButton = document.getElementById("logout-button");
+        const userFullNameSpan = document.getElementById("user-fullname");
+        const reportTabs = document.querySelectorAll(".report-tab");
+        const reportCards = document.querySelectorAll("[id$='-report']");
+
+        // --- Load User Info --- 
+        const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+        if (currentUser && currentUser.fullName) {
+            userFullNameSpan.textContent = currentUser.fullName;
+        } else {
+            userFullNameSpan.textContent = "مستخدم"; // Default
+        }
+
+        // --- Logout --- 
+        logoutButton.addEventListener("click", () => {
+            sessionStorage.removeItem("currentUser");
+            ipcRenderer.send("logout");
+            window.location.href = "login.html";
+        });
+
+        // --- Sidebar Active State --- 
+        setActiveSidebarItem();
+        function setActiveSidebarItem() {
+            const currentPath = window.location.pathname.split("/").pop();
+            document.querySelectorAll(".sidebar-item").forEach(item => {
+                item.classList.toggle("active", item.getAttribute("href") === currentPath);
+            });
+        }
+
+        // --- Tab Handling --- 
+        reportTabs.forEach(tab => {
+            tab.addEventListener("click", () => {
+                // Remove active class from all tabs
+                reportTabs.forEach(t => t.classList.remove("active"));
+                // Add active class to clicked tab
+                tab.classList.add("active");
+                
+                // Hide all report cards
+                reportCards.forEach(card => {
+                    card.style.display = "none";
+                });
+                
+                // Show the selected report card
+                const tabName = tab.getAttribute("data-tab");
+                const reportCard = document.getElementById(`${tabName}-report`);
+                if (reportCard) {
+                    reportCard.style.display = "block";
+                    loadReportData(tabName); // Load data for the selected report
+                }
+            });
+        });
+
+        // --- Load Report Data --- 
+        function loadReportData(reportType, filters = {}) {
+            // Show loading state
+            const tableBody = document.getElementById(`${reportType}-table-body`);
+            if (tableBody) {
+                tableBody.innerHTML = `<tr><td colspan="8" class="text-center py-4">جاري تحميل البيانات...</td></tr>`;
+            }
+            
+            // Request data from backend
+            ipcRenderer.send(`get-${reportType}-report-data`, filters);
+            
+            // Also load chart data
+            loadChartData(reportType, filters);
+        }
+
+        // --- Load Chart Data --- 
+        function loadChartData(reportType, filters = {}) {
+            const chartContainer = document.getElementById(`${reportType}-chart`);
+            if (chartContainer) {
+                chartContainer.innerHTML = `<div style="display: flex; justify-content: center; align-items: center; height: 100%; color: #666;">
+                    <p>جاري تحميل الرسم البياني...</p>
+                </div>`;
+                
+                ipcRenderer.send(`get-${reportType}-chart-data`, filters);
+            }
+        }
+
+        // --- Handle Report Data Response --- 
+        ipcRenderer.on("sales-report-data", (event, data) => {
+            updateReportTable("sales", data);
+        });
+        
+        ipcRenderer.on("purchases-report-data", (event, data) => {
+            updateReportTable("purchases", data);
+        });
+        
+        // Add similar handlers for other report types
+
+        // --- Update Report Table --- 
+        function updateReportTable(reportType, data) {
+            const tableBody = document.getElementById(`${reportType}-table-body`);
+            const totalElement = document.getElementById(`${reportType}-total`);
+            
+            if (!tableBody) return;
+            
+            if (data && data.items && data.items.length > 0) {
+                tableBody.innerHTML = "";
+                let total = 0;
+                
+                data.items.forEach(item => {
+                    const row = document.createElement("tr");
+                    
+                    // Format based on report type
+                    if (reportType === "sales") {
+                        const formattedDate = item.date ? new Date(item.date).toLocaleDateString("ar-EG") : "-";
+                        let statusText = "غير محدد";
+                        if (item.paymentStatus === "paid") statusText = "مدفوع";
+                        else if (item.paymentStatus === "unpaid") statusText = "غير مدفوع";
+                        else if (item.paymentStatus === "partial") statusText = "مدفوع جزئياً";
+                        
+                        row.innerHTML = `
+                            <td>${item.invoiceNumber || "-"}</td>
+                            <td>${formattedDate}</td>
+                            <td>${item.customerName || "-"}</td>
+                            <td>${item.chickType || "-"}</td>
+                            <td>${item.quantity || 0}</td>
+                            <td>${parseFloat(item.unitPrice || 0).toFixed(2)}</td>
+                            <td>${parseFloat(item.total || 0).toFixed(2)}</td>
+                            <td>${statusText}</td>
+                        `;
+                        
+                        total += parseFloat(item.total || 0);
+                    } else if (reportType === "purchases") {
+                        // Similar formatting for purchases
+                        // ...
+                    }
+                    
+                    tableBody.appendChild(row);
+                });
+                
+                // Update total
+                if (totalElement) {
+                    totalElement.textContent = total.toFixed(2);
+                }
+            } else {
+                tableBody.innerHTML = `<tr><td colspan="8" class="text-center py-4">لا توجد بيانات متاحة</td></tr>`;
+                if (totalElement) {
+                    totalElement.textContent = "0.00";
+                }
+            }
+        }
+
+        // --- Handle Chart Data Response --- 
+        ipcRenderer.on("sales-chart-data", (event, data) => {
+            updateChart("sales", data);
+        });
+        
+        ipcRenderer.on("purchases-chart-data", (event, data) => {
+            updateChart("purchases", data);
+        });
+        
+        // Add similar handlers for other chart types
+
+        // --- Update Chart --- 
+        function updateChart(reportType, data) {
+            const chartContainer = document.getElementById(`${reportType}-chart`);
+            if (!chartContainer) return;
+            
+            // In a real implementation, you would use a charting library like Chart.js
+            // For now, just show a placeholder
+            chartContainer.innerHTML = `<div style="display: flex; justify-content: center; align-items: center; height: 100%; color: #666;">
+                <p>رسم بياني لـ ${getReportTitle(reportType)}</p>
+            </div>`;
+        }
+
+        // --- Filter Reports --- 
+        document.getElementById("sales-filter-btn").addEventListener("click", () => {
+            const filters = {
+                startDate: document.getElementById("sales-start-date").value,
+                endDate: document.getElementById("sales-end-date").value,
+                customerId: document.getElementById("sales-customer").value,
+                paymentStatus: document.getElementById("sales-status").value
+            };
+            loadReportData("sales", filters);
+        });
+        
+        document.getElementById("purchases-filter-btn").addEventListener("click", () => {
+            const filters = {
+                startDate: document.getElementById("purchases-start-date").value,
+                endDate: document.getElementById("purchases-end-date").value,
+                supplierId: document.getElementById("purchases-supplier").value,
+                paymentStatus: document.getElementById("purchases-status").value
+            };
+            loadReportData("purchases", filters);
+        });
+        
+        // Add similar handlers for other report types
+
+        // --- Export Reports --- 
+        document.getElementById("sales-excel-btn").addEventListener("click", () => {
+            const filters = {
+                startDate: document.getElementById("sales-start-date").value,
+                endDate: document.getElementById("sales-end-date").value,
+                customerId: document.getElementById("sales-customer").value,
+                paymentStatus: document.getElementById("sales-status").value
+            };
+            ipcRenderer.send("export-sales-report", { format: "excel", filters });
+        });
+        
+        document.getElementById("sales-pdf-btn").addEventListener("click", () => {
+            const filters = {
+                startDate: document.getElementById("sales-start-date").value,
+                endDate: document.getElementById("sales-end-date").value,
+                customerId: document.getElementById("sales-customer").value,
+                paymentStatus: document.getElementById("sales-status").value
+            };
+            ipcRenderer.send("export-sales-report", { format: "pdf", filters });
+        });
+        
+        document.getElementById("purchases-excel-btn").addEventListener("click", () => {
+            const filters = {
+                startDate: document.getElementById("purchases-start-date").value,
+                endDate: document.getElementById("purchases-end-date").value,
+                supplierId: document.getElementById("purchases-supplier").value,
+                paymentStatus: document.getElementById("purchases-status").value
+            };
+            ipcRenderer.send("export-purchases-report", { format: "excel", filters });
+        });
+        
+        document.getElementById("purchases-pdf-btn").addEventListener("click", () => {
+            const filters = {
+                startDate: document.getElementById("purchases-start-date").value,
+                endDate: document.getElementById("purchases-end-date").value,
+                supplierId: document.getElementById("purchases-supplier").value,
+                paymentStatus: document.getElementById("purchases-status").value
+            };
+            ipcRenderer.send("export-purchases-report", { format: "pdf", filters });
+        });
+        
+        // Add similar handlers for other report types
+
+        // --- Export Response Handlers --- 
+        ipcRenderer.on("export-finished", (event, result) => {
+            alert(result.message);
+            if(result.filePath) console.log("File saved to:", result.filePath);
+        });
+        
+        ipcRenderer.on("export-error", (event, error) => {
+            alert(`حدث خطأ أثناء التصدير: ${error}`);
+        });
+
+        // --- Load Dropdown Options --- 
+        function loadCustomers() {
+            ipcRenderer.send("get-customers-for-dropdown");
+        }
+        
+        function loadSuppliers() {
+            ipcRenderer.send("get-suppliers-for-dropdown");
+        }
+        
+        ipcRenderer.on("customers-dropdown-data", (event, customers) => {
+            const select = document.getElementById("sales-customer");
+            if (select) {
+                // Keep the "all" option
+                select.innerHTML = '<option value="all">جميع العملاء</option>';
+                
+                if (customers && customers.length > 0) {
+                    customers.forEach(customer => {
+                        select.innerHTML += `<option value="${customer.id}">${customer.name}</option>`;
+                    });
+                }
+            }
+        });
+        
+        ipcRenderer.on("suppliers-dropdown-data", (event, suppliers) => {
+            const select = document.getElementById("purchases-supplier");
+            if (select) {
+                // Keep the "all" option
+                select.innerHTML = '<option value="all">جميع الموردين</option>';
+                
+                if (suppliers && suppliers.length > 0) {
+                    suppliers.forEach(supplier => {
+                        select.innerHTML += `<option value="${supplier.id}">${supplier.name}</option>`;
+                    });
+                }
+            }
+        });
+
+        // --- Helper Functions --- 
+        function getReportTitle(reportType) {
+            const titles = {
+                "sales": "تقرير المبيعات",
+                "purchases": "تقرير المشتريات",
+                "inventory": "تقرير المخزون",
+                "prices": "تقرير الأسعار اليومية",
+                "distribution": "تقرير التوزيع",
+                "profit-loss": "تقرير الأرباح والخسائر",
+                "customers": "تقرير العملاء",
+                "suppliers": "تقرير الموردين",
+                "bank": "تقرير الحسابات البنكية",
+                "vehicles": "تقرير السيارات",
+                "employees": "تقرير الموظفين"
+            };
+            
+            return titles[reportType] || "تقرير";
+        }
+
+        // --- Initial Load --- 
+        document.addEventListener("DOMContentLoaded", () => {
+            // Set default dates (current month)
+            const now = new Date();
+            const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+            const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+            
+            const formatDate = date => {
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            };
+            
+            // Set default date ranges for all report types
+            document.querySelectorAll("[id$='-start-date']").forEach(input => {
+                input.value = formatDate(firstDay);
+            });
+            
+            document.querySelectorAll("[id$='-end-date']").forEach(input => {
+                input.value = formatDate(lastDay);
+            });
+            
+            // Load initial data for the active tab (sales by default)
+            loadReportData("sales");
+            
+            // Load dropdown options
+            loadCustomers();
+            loadSuppliers();
+        });
+    </script>
+</body>
+</html>

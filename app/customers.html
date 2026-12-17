@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <script src="./js/bridge.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>العملاء - المهندس للإنتاج الداجني</title>
+    <!-- Include Font Awesome for icons -->
+    <link rel="stylesheet" href="./vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="./styles/tailwind.css">
+    <link rel="stylesheet" href="./styles/main.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <img src="assets/logo.png" alt="شعار المهندس" class="sidebar-logo">
+                <h1 class="sidebar-title">المهندس للإنتاج الداجني</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="sidebar-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>لوحة التحكم</span>
+                </a>
+                <a href="suppliers.html" class="sidebar-item">
+                    <i class="fas fa-truck-loading"></i>
+                    <span>الموردين</span>
+                </a>
+                <a href="customers.html" class="sidebar-item active"> <!-- Active item -->
+                    <i class="fas fa-users"></i>
+                    <span>العملاء</span>
+                </a>
+                 <a href="chick-prices.html" class="sidebar-item">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>أسعار الكتاكيت</span>
+                </a>
+                <a href="chick-distribution.html" class="sidebar-item">
+                    <i class="fas fa-truck"></i>
+                    <span>توزيع الكتاكيت</span>
+                </a>
+                 <a href="invoices.html" class="sidebar-item">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>الفواتير</span>
+                </a>
+                 <a href="expenses.html" class="sidebar-item">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>المصروفات</span>
+                </a>
+                <a href="bank-accounts.html" class="sidebar-item">
+                    <i class="fas fa-university"></i>
+                    <span>الحسابات البنكية</span>
+                </a>
+                <a href="vehicles.html" class="sidebar-item">
+                    <i class="fas fa-car"></i>
+                    <span>السيارات والأصول</span>
+                </a>
+                <a href="employees.html" class="sidebar-item">
+                    <i class="fas fa-users-cog"></i>
+                    <span>الموظفين</span>
+                </a>
+                 <a href="reports.html" class="sidebar-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>التقارير</span>
+                </a>
+                 <a href="complaints.html" class="sidebar-item">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>الشكاوى والمقترحات</span>
+                </a>
+                 <a href="supplier-evaluation.html" class="sidebar-item">
+                    <i class="fas fa-star"></i>
+                    <span>تقييم الموردين</span>
+                </a>
+                 <a href="notifications.html" class="sidebar-item">
+                    <i class="fas fa-bell"></i>
+                    <span>الإشعارات</span>
+                </a>
+                <a href="settings.html" class="sidebar-item">
+                    <i class="fas fa-cog"></i>
+                    <span>الإعدادات</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                تم تطويره بواسطة يوسف جاد<br>
+                للدعم: 01145849279
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content-wrapper">
+            <!-- Header -->
+            <header class="header">
+                <h2 class="header-title">إدارة العملاء</h2>
+                <div class="user-info">
+                    <span id="user-fullname">اسم المستخدم</span>
+                    <button id="logout-button" class="btn btn-logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>تسجيل الخروج</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="content-container">
+                <div class="page-header flex justify-between items-center">
+                    <h3 class="page-title">قائمة العملاء</h3>
+                    <button id="add-customer-modal-btn" class="btn btn-primary">
+                        <i class="fas fa-plus"></i>
+                        <span>إضافة عميل جديد</span>
+                    </button>
+                </div>
+
+                <!-- Search and Filter Bar -->
+                <div class="card mb-4">
+                    <div class="flex flex-wrap gap-4 items-center">
+                        <div class="flex-grow relative">
+                            <input type="text" id="search-input" class="form-control pr-10" placeholder="بحث بالاسم أو الهاتف...">
+                            <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400">
+                                <i class="fas fa-search"></i>
+                            </span>
+                        </div>
+                        <button id="search-btn" class="btn btn-secondary">
+                            <i class="fas fa-search"></i>
+                            <span>بحث</span>
+                        </button>
+                        <button id="export-excel-btn" class="btn btn-secondary bg-green-600 hover:bg-green-700 text-white">
+                            <i class="fas fa-file-excel"></i>
+                            <span>تصدير Excel</span>
+                        </button>
+                        <button id="export-pdf-btn" class="btn btn-secondary bg-red-600 hover:bg-red-700 text-white">
+                            <i class="fas fa-file-pdf"></i>
+                            <span>تصدير PDF</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Customers Table -->
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>الاسم</th>
+                                <th>الهاتف</th>
+                                <th>العنوان</th>
+                                <th>الرصيد المستحق</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customers-table-body">
+                            <!-- سيتم إضافة البيانات ديناميكياً هنا -->
+                        </tbody>
+                    </table>
+                </div>
+                 <!-- Pagination (Optional) -->
+                 <div id="pagination-controls" class="flex justify-center mt-4">
+                     <!-- سيتم إضافة أزرار التنقل بين الصفحات هنا -->
+                 </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add/Edit Customer Modal -->
+    <div id="customer-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center" style="display: none; z-index: 100;">
+        <div class="card w-full max-w-2xl mx-auto">
+            <div class="card-header flex justify-between items-center">
+                <h4 id="modal-title" class="card-title">إضافة عميل جديد</h4>
+                <button id="close-modal-btn" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="customer-form">
+                    <input type="hidden" id="customer-id">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="form-group">
+                            <label for="customer-name" class="form-label">اسم العميل <span class="text-red-500">*</span></label>
+                            <input type="text" id="customer-name" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="customer-contact-person" class="form-label">اسم المسؤول</label>
+                            <input type="text" id="customer-contact-person" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="customer-phone" class="form-label">رقم الهاتف</label>
+                            <input type="tel" id="customer-phone" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="customer-email" class="form-label">البريد الإلكتروني</label>
+                            <input type="email" id="customer-email" class="form-control">
+                        </div>
+                        <div class="form-group md:col-span-2">
+                            <label for="customer-address" class="form-label">العنوان</label>
+                            <textarea id="customer-address" class="form-control" rows="2"></textarea>
+                        </div>
+                         <div class="form-group">
+                            <label for="customer-tax-number" class="form-label">الرقم الضريبي</label>
+                            <input type="text" id="customer-tax-number" class="form-control">
+                        </div>
+                         <div class="form-group">
+                            <label for="customer-balance" class="form-label">الرصيد الافتتاحي (مديونية)</label>
+                            <input type="number" id="customer-balance" class="form-control" value="0">
+                        </div>
+                         <div class="form-group">
+                            <label for="customer-active" class="form-label">الحالة</label>
+                            <select id="customer-active" class="form-control">
+                                <option value="true" selected>نشط</option>
+                                <option value="false">غير نشط</option>
+                            </select>
+                        </div>
+                         <div class="form-group md:col-span-2">
+                            <label for="customer-notes" class="form-label">ملاحظات</label>
+                            <textarea id="customer-notes" class="form-control" rows="2"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer mt-4 flex justify-end gap-2">
+                        <button type="button" id="cancel-modal-btn" class="btn btn-secondary bg-gray-300 text-gray-800 hover:bg-gray-400">إلغاء</button>
+                        <button type="submit" id="save-customer-btn" class="btn btn-primary">حفظ العميل</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="./js/customers.js"></script>
+</body>
+</html>

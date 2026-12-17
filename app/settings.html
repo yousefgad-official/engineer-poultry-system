@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <script src="./js/bridge.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الإعدادات - المهندس للإنتاج الداجني</title>
+    <!-- Include Font Awesome for icons -->
+    <link rel="stylesheet" href="./vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="./styles/tailwind.css">
+    <link rel="stylesheet" href="./styles/main.css">
+    <style>
+        /* Custom styles for settings page */
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .logo-preview {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+            margin-bottom: 10px;
+            background-color: var(--white);
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            border-radius: var(--border-radius);
+        }
+        
+        .user-list {
+            margin-top: 20px;
+        }
+        
+        .user-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--white);
+            border-radius: var(--border-radius-sm);
+            margin-bottom: 10px;
+        }
+        
+        .user-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .edit-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .edit-btn:hover {
+            background-color: var(--primary-color-dark);
+        }
+        
+        .delete-btn {
+            background-color: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .delete-btn:hover {
+            background-color: var(--danger-color-dark);
+        }
+        
+        .settings-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .settings-tab {
+            padding: 10px 15px;
+            background-color: var(--bg-light);
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+        
+        .settings-tab.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .backup-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .backup-history {
+            margin-top: 20px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+        
+        .backup-history-header {
+            background-color: var(--bg-light);
+            padding: 10px 15px;
+            font-weight: bold;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .backup-item {
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--white);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .backup-item:last-child {
+            border-bottom: none;
+        }
+        
+        .backup-date {
+            color: var(--text-light);
+            font-size: 0.9em;
+        }
+        
+        .backup-size {
+            color: var(--text-light);
+            font-size: 0.9em;
+        }
+        
+        .backup-item-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .switch-container {
+            display: flex;
+            align-items: center;
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+            margin-right: 10px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--success-color);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <img src="assets/logo.png" alt="شعار المهندس" class="sidebar-logo">
+                <h1 class="sidebar-title">المهندس للإنتاج الداجني</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="sidebar-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>لوحة التحكم</span>
+                </a>
+                <a href="suppliers.html" class="sidebar-item">
+                    <i class="fas fa-truck-loading"></i>
+                    <span>الموردين</span>
+                </a>
+                <a href="customers.html" class="sidebar-item">
+                    <i class="fas fa-users"></i>
+                    <span>العملاء</span>
+                </a>
+                 <a href="chick-prices.html" class="sidebar-item">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>أسعار الكتاكيت</span>
+                </a>
+                <a href="chick-distribution.html" class="sidebar-item">
+                    <i class="fas fa-truck"></i>
+                    <span>توزيع الكتاكيت</span>
+                </a>
+                 <a href="invoices.html" class="sidebar-item">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>الفواتير</span>
+                </a>
+                 <a href="expenses.html" class="sidebar-item">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>المصروفات</span>
+                </a>
+                <a href="bank-accounts.html" class="sidebar-item">
+                    <i class="fas fa-university"></i>
+                    <span>الحسابات البنكية</span>
+                </a>
+                <a href="vehicles.html" class="sidebar-item">
+                    <i class="fas fa-car"></i>
+                    <span>السيارات والأصول</span>
+                </a>
+                <a href="employees.html" class="sidebar-item">
+                    <i class="fas fa-users-cog"></i>
+                    <span>الموظفين</span>
+                </a>
+                 <a href="reports.html" class="sidebar-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>التقارير</span>
+                </a>
+                 <a href="complaints.html" class="sidebar-item">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>الشكاوى والمقترحات</span>
+                </a>
+                 <a href="supplier-evaluation.html" class="sidebar-item">
+                    <i class="fas fa-star"></i>
+                    <span>تقييم الموردين</span>
+                </a>
+                 <a href="notifications.html" class="sidebar-item">
+                    <i class="fas fa-bell"></i>
+                    <span>الإشعارات</span>
+                </a>
+                <a href="settings.html" class="sidebar-item active">
+                    <i class="fas fa-cog"></i>
+                    <span>الإعدادات</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                تم تطويره بواسطة يوسف جاد<br>
+                للدعم: 01145849279
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content-wrapper">
+            <!-- Header -->
+            <header class="header">
+                <h2 class="header-title">الإعدادات</h2>
+                <div class="user-info">
+                    <span id="user-fullname">اسم المستخدم</span>
+                    <button id="logout-button" class="btn btn-logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>تسجيل الخروج</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="content-container">
+                <!-- Settings Tabs -->
+                <div class="settings-tabs">
+                    <div class="settings-tab active" data-tab="company-info">معلومات الشركة</div>
+                    <div class="settings-tab" data-tab="users">إدارة المستخدمين</div>
+                    <div class="settings-tab" data-tab="backup">النسخ الاحتياطي</div>
+                    <div class="settings-tab" data-tab="system">إعدادات النظام</div>
+                </div>
+                
+                <!-- Company Info Tab -->
+                <div class="tab-content active" id="company-info">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h3 class="card-title">معلومات الشركة</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="company-form">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="form-group">
+                                        <label for="company-name" class="form-label">اسم الشركة</label>
+                                        <input type="text" id="company-name" name="company-name" class="form-control" value="المهندس للإنتاج الداجني">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="company-phone" class="form-label">رقم الهاتف</label>
+                                        <input type="text" id="company-phone" name="company-phone" class="form-control" value="01145849279">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="company-email" class="form-label">البريد الإلكتروني</label>
+                                        <input type="email" id="company-email" name="company-email" class="form-control" value="info@engineer-poultry.com">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="company-tax" class="form-label">الرقم الضريبي</label>
+                                        <input type="text" id="company-tax" name="company-tax" class="form-control" value="123456789">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="company-address" class="form-label">العنوان</label>
+                                    <textarea id="company-address" name="company-address" class="form-control" rows="3">القاهرة، مصر</textarea>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="company-logo" class="form-label">شعار الشركة</label>
+                                    <div>
+                                        <img src="assets/logo.png" alt="شعار الشركة" class="logo-preview">
+                                    </div>
+                                    <input type="file" id="company-logo" name="company-logo" class="form-control">
+                                </div>
+                                
+                                <div class="form-actions">
+                                    <button type="submit" id="save-company-info" class="btn btn-primary">
+                                        <i class="fas fa-save"></i>
+                                        <span>حفظ التغييرات</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Users Tab -->
+                <div class="tab-content" id="users">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h3 class="card-title">إدارة المستخدمين</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-actions mb-4">
+                                <button id="add-user-btn" class="btn btn-primary">
+                                    <i class="fas fa-user-plus"></i>
+                                    <span>إضافة مستخدم جديد</span>
+                                </button>
+                            </div>
+                            
+                            <div class="user-list" id="user-list-container">
+                                <div class="text-center text-gray-500 py-3">جاري تحميل المستخدمين...</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- User Form Modal (Hidden by default) -->
+                    <div id="user-modal" class="modal">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h3 id="user-modal-title">إضافة مستخدم جديد</h3>
+                                <button class="close-modal">&times;</button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="user-form">
+                                    <div class="form-group">
+                                        <label for="user-name" class="form-label">اسم المستخدم</label>
+                                        <input type="text" id="user-name" name="user-name" class="form-control">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="user-username" class="form-label">اسم الدخول</label>
+                                        <input type="text" id="user-username" name="user-username" class="form-control">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="user-password" class="form-label">كلمة المرور</label>
+                                        <input type="password" id="user-password" name="user-password" class="form-control">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="user-role" class="form-label">الصلاحية</label>
+                                        <select id="user-role" name="user-role" class="form-control">
+                                            <option value="admin">مدير النظام</option>
+                                            <option value="accountant">محاسب</option>
+                                            <option value="data-entry">موظف إدخال بيانات</option>
+                                            <option value="viewer">مشاهد فقط</option>
+                                        </select>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="save-user-btn" class="btn btn-primary">حفظ</button>
+                                <button class="btn btn-secondary close-modal">إلغاء</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Backup Tab -->
+                <div class="tab-content" id="backup">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h3 class="card-title">النسخ الاحتياطي</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="backup-actions">
+                                <button id="create-backup-btn" class="btn btn-primary">
+                                    <i class="fas fa-download"></i>
+                                    <span>إنشاء نسخة احتياطية</span>
+                                </button>
+                                <button id="restore-backup-btn" class="btn btn-secondary">
+                                    <i class="fas fa-upload"></i>
+                                    <span>استعادة من نسخة احتياطية</span>
+                                </button>
+                                <button id="upload-to-drive-btn" class="btn btn-info">
+                                    <i class="fab fa-google-drive"></i>
+                                    <span>رفع إلى Google Drive</span>
+                                </button>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="form-group">
+                                    <label for="auto-backup" class="form-label">النسخ الاحتياطي التلقائي</label>
+                                    <select id="auto-backup" name="auto-backup" class="form-control">
+                                        <option value="daily">يومي</option>
+                                        <option value="weekly" selected>أسبوعي</option>
+                                        <option value="monthly">شهري</option>
+                                        <option value="none">لا يوجد</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="backup-location" class="form-label">موقع حفظ النسخ الاحتياطية</label>
+                                    <input type="text" id="backup-location" name="backup-location" class="form-control" value="C:\Backups">
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button id="save-backup-settings" class="btn btn-primary">
+                                    <i class="fas fa-save"></i>
+                                    <span>حفظ الإعدادات</span>
+                                </button>
+                            </div>
+                            
+                            <div class="backup-history mt-4">
+                                <div class="backup-history-header">
+                                    <h4>سجل النسخ الاحتياطية</h4>
+                                </div>
+                                <div id="backup-list-container">
+                                    <div class="text-center text-gray-500 py-3">لا توجد نسخ احتياطية بعد.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Tab -->
+                <div class="tab-content" id="system">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h3 class="card-title">إعدادات النظام</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="form-group">
+                                    <label for="language" class="form-label">اللغة</label>
+                                    <select id="language" name="language" class="form-control">
+                                        <option value="ar" selected>العربية</option>
+                                        <option value="en">الإنجليزية</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="theme" class="form-label">المظهر</label>
+                                    <select id="theme" name="theme" class="form-control">
+                                        <option value="light" selected>فاتح</option>
+                                        <option value="dark">داكن</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group mt-4">
+                                <label class="form-label">الإشعارات</label>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                                    <div class="switch-container">
+                                        <label class="switch">
+                                            <input type="checkbox" id="notification-low-stock" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                        <span>تنبيه عند انخفاض المخزون</span>
+                                    </div>
+                                    <div class="switch-container">
+                                        <label class="switch">
+                                            <input type="checkbox" id="notification-payment-due" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                        <span>تنبيه عند استحقاق الدفعات</span>
+                                    </div>
+                                    <div class="switch-container">
+                                        <label class="switch">
+                                            <input type="checkbox" id="notification-price-change" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                        <span>تنبيه عند تغير الأسعار</span>
+                                    </div>
+                                    <div class="switch-container">
+                                        <label class="switch">
+                                            <input type="checkbox" id="notification-system-updates">
+                                            <span class="slider"></span>
+                                        </label>
+                                        <span>تنبيه عند توفر تحديثات للنظام</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group mt-4">
+                                <label class="form-label">إعدادات متقدمة</label>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                                    <div class="switch-container">
+                                        <label class="switch">
+                                            <input type="checkbox" id="setting-auto-logout" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                        <span>تسجيل الخروج التلقائي بعد 30 دقيقة</span>
+                                    </div>
+                                    <div class="switch-container">
+                                        <label class="switch">
+                                            <input type="checkbox" id="setting-confirm-delete" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                        <span>تأكيد قبل الحذف</span>
+                                    </div>
+                                    <div class="switch-container">
+                                        <label class="switch">
+                                            <input type="checkbox" id="setting-auto-save">
+                                            <span class="slider"></span>
+                                        </label>
+                                        <span>حفظ تلقائي للبيانات</span>
+                                    </div>
+                                    <div class="switch-container">
+                                        <label class="switch">
+                                            <input type="checkbox" id="setting-debug-mode">
+                                            <span class="slider"></span>
+                                        </label>
+                                        <span>وضع التصحيح</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions mt-4">
+                                <button id="save-system-settings" class="btn btn-primary">
+                                    <i class="fas fa-save"></i>
+                                    <span>حفظ الإعدادات</span>
+                                </button>
+                                <button id="reset-system-settings" class="btn btn-secondary">
+                                    <i class="fas fa-undo"></i>
+                                    <span>إعادة تعيين الإعدادات</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // --- Global Variables & Elements --- 
+        const logoutButton = document.getElementById("logout-button");
+        const userFullNameSpan = document.getElementById("user-fullname");
+        const settingsTabs = document.querySelectorAll(".settings-tab");
+        const tabContents = document.querySelectorAll(".tab-content");
+
+        // --- Load User Info --- 
+        const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+        if (currentUser && currentUser.fullName) {
+            userFullNameSpan.textContent = currentUser.fullName;
+        } else {
+            userFullNameSpan.textContent = "مستخدم"; // Default
+        }
+
+        // --- Logout --- 
+        logoutButton.addEventListener("click", () => {
+            sessionStorage.removeItem("currentUser");
+            ipcRenderer.send("logout");
+            window.location.href = "login.html";
+        });
+
+        // --- Sidebar Active State --- 
+        setActiveSidebarItem();
+        function setActiveSidebarItem() {
+            const currentPath = window.location.pathname.split("/").pop();
+            document.querySelectorAll(".sidebar-item").forEach(item => {
+                item.classList.toggle("active", item.getAttribute("href") === currentPath);
+            });
+        }
+
+        // --- Tab Handling --- 
+        settingsTabs.forEach(tab => {
+            tab.addEventListener("click", () => {
+                // Remove active class from all tabs
+                settingsTabs.forEach(t => t.classList.remove("active"));
+                // Add active class to clicked tab
+                tab.classList.add("active");
+                
+                // Hide all tab contents
+                tabContents.forEach(content => {
+                    content.classList.remove("active");
+                });
+                
+                // Show the selected tab content
+                const tabId = tab.getAttribute("data-tab");
+                document.getElementById(tabId).classList.add("active");
+            });
+        });
+
+        // --- Company Info Form --- 
+        document.getElementById("company-form").addEventListener("submit", function(e) {
+            e.preventDefault();
+            
+            const companyData = {
+                name: document.getElementById("company-name").value,
+                phone: document.getElementById("company-phone").value,
+                email: document.getElementById("company-email").value,
+                taxNumber: document.getElementById("company-tax").value,
+                address: document.getElementById("company-address").value
+            };
+            
+            // Logo handling would be done separately with file upload
+            
+            ipcRenderer.send("save-company-settings", companyData);
+        });
+        
+        // Logo file input change
+        document.getElementById("company-logo").addEventListener("change", function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    document.querySelector(".logo-preview").src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+                
+                // In a real implementation, you would upload the file to the server
+                // or save it locally using Electron's file system API
+            }
+        });
+
+        // --- User Management ---
+        const userListContainer = document.getElementById("user-list-container");
+        let usersCache = [];
+        let editingUserId = null;
+
+        const ROLE_NAMES = { admin: 'مدير النظام', manager: 'مدير', accountant: 'محاسب', employee: 'موظف', 'data-entry': 'إدخال بيانات', viewer: 'مشاهد' };
+
+        function renderUsers(users) {
+            usersCache = users || [];
+            if (!userListContainer) return;
+            if (!usersCache.length) {
+                userListContainer.innerHTML = '<div class="text-center text-gray-500 py-3">لا يوجد مستخدمون.</div>';
+                return;
+            }
+            userListContainer.innerHTML = usersCache.map(u => `
+                <div class="user-item" data-id="${u.id}">
+                    <div>
+                        <strong>${u.fullName || u.name || u.username}</strong>
+                        <span class="badge bg-primary text-white">${ROLE_NAMES[u.role] || u.role || '-'}</span>
+                    </div>
+                    <div class="user-actions">
+                        <button class="edit-btn" data-id="${u.id}"><i class="fas fa-edit"></i><span>تعديل</span></button>
+                        <button class="delete-btn" data-id="${u.id}"><i class="fas fa-trash-alt"></i><span>حذف</span></button>
+                    </div>
+                </div>`).join('');
+            userListContainer.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', () => openUserModal(btn.getAttribute('data-id')));
+            });
+            userListContainer.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', () => deleteUser(btn.getAttribute('data-id')));
+            });
+        }
+
+        function openUserModal(id) {
+            editingUserId = id || null;
+            document.getElementById("user-modal").style.display = "block";
+            document.getElementById("user-form").reset();
+            document.getElementById("user-modal-title").textContent = id ? "تعديل المستخدم" : "إضافة مستخدم جديد";
+            if (id) {
+                const u = usersCache.find(x => String(x.id) === String(id));
+                if (u) {
+                    document.getElementById("user-name").value = u.fullName || u.name || "";
+                    document.getElementById("user-username").value = u.username || "";
+                    document.getElementById("user-role").value = u.role || "admin";
+                }
+            }
+        }
+
+        function deleteUser(id) {
+            const u = usersCache.find(x => String(x.id) === String(id));
+            const label = u ? (u.fullName || u.username) : '';
+            if (!confirm(`هل أنت متأكد من حذف المستخدم "${label}"؟`)) return;
+            if (usersCache.length <= 1) {
+                alert("لا يمكن حذف المستخدم الوحيد في النظام.");
+                return;
+            }
+            ipcRenderer.invoke("delete-user", id).then(res => {
+                if (!res.success) { alert(res.message || "تعذّر حذف المستخدم"); return; }
+                ipcRenderer.send("get-users");
+            });
+        }
+
+        document.getElementById("add-user-btn").addEventListener("click", () => openUserModal(null));
+
+        document.querySelectorAll(".close-modal").forEach(button => {
+            button.addEventListener("click", () => {
+                document.getElementById("user-modal").style.display = "none";
+            });
+        });
+
+        document.getElementById("save-user-btn").addEventListener("click", () => {
+            const userData = {
+                fullName: document.getElementById("user-name").value.trim(),
+                username: document.getElementById("user-username").value.trim(),
+                password: document.getElementById("user-password").value,
+                role: document.getElementById("user-role").value,
+                active: true
+            };
+            if (!userData.fullName || !userData.username) {
+                alert("يرجى ملء جميع الحقول المطلوبة");
+                return;
+            }
+            if (!editingUserId && !userData.password) {
+                alert("يرجى إدخال كلمة المرور");
+                return;
+            }
+            if (editingUserId) {
+                userData.id = editingUserId;
+                if (!userData.password) delete userData.password;
+            }
+            ipcRenderer.send("save-user", userData);
+            document.getElementById("user-modal").style.display = "none";
+        });
+
+        ipcRenderer.on("users-data", (event, users) => renderUsers(users));
+
+        // --- Backups ---
+        const backupListContainer = document.getElementById("backup-list-container");
+
+        function renderBackups(list) {
+            if (!backupListContainer) return;
+            list = list || [];
+            if (!list.length) {
+                backupListContainer.innerHTML = '<div class="text-center text-gray-500 py-3">لا توجد نسخ احتياطية بعد.</div>';
+                return;
+            }
+            backupListContainer.innerHTML = list.slice().reverse().map(b => `
+                <div class="backup-item" data-id="${b.id}">
+                    <div>
+                        <strong>${b.name || 'نسخة احتياطية'}</strong>
+                        <div class="backup-date">${b.date || ''}</div>
+                    </div>
+                    <div class="backup-size">${b.size ? (b.size / 1024).toFixed(1) + ' كيلوبايت' : '-'}</div>
+                    <div class="backup-item-actions">
+                        <button class="btn btn-sm btn-danger delete-backup-btn" data-id="${b.id}"><i class="fas fa-trash-alt"></i><span>حذف</span></button>
+                    </div>
+                </div>`).join('');
+            backupListContainer.querySelectorAll('.delete-backup-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (!confirm('حذف هذه النسخة من السجل؟ (الملف المحفوظ على جهازك لن يُحذف)')) return;
+                    ipcRenderer.invoke('delete-backup', btn.getAttribute('data-id')).then(() => ipcRenderer.send('get-backups'));
+                });
+            });
+        }
+
+        ipcRenderer.on('backups-data', (event, list) => renderBackups(list));
+
+        // --- Backup Functions ---
+        function restoreBackupFile() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json,application/json';
+            input.addEventListener('change', () => {
+                const file = input.files && input.files[0];
+                if (!file) return;
+                if (!confirm('سيتم استبدال كل البيانات الحالية ببيانات النسخة الاحتياطية. هل تريد المتابعة؟')) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    try {
+                        window.__eps.importAll(reader.result);
+                        alert('تمت استعادة النسخة الاحتياطية بنجاح. سيتم إعادة تحميل النظام.');
+                        location.reload();
+                    } catch (e) {
+                        alert('تعذّر استعادة النسخة الاحتياطية: ' + e.message);
+                    }
+                };
+                reader.readAsText(file);
+            });
+            input.click();
+        }
+
+        document.getElementById("create-backup-btn").addEventListener("click", () => {
+            const button = document.getElementById("create-backup-btn");
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>جاري إنشاء النسخة الاحتياطية...</span>';
+            button.disabled = true;
+            setTimeout(() => { button.innerHTML = originalText; button.disabled = false; }, 2500);
+            ipcRenderer.send("create-backup");
+        });
+
+        document.getElementById("restore-backup-btn").addEventListener("click", restoreBackupFile);
+
+        const driveBtn = document.getElementById("upload-to-drive-btn");
+        if (driveBtn) {
+            driveBtn.addEventListener("click", () => {
+                alert("الرفع إلى Google Drive يحتاج اتصالاً بالإنترنت وغير متاح في النسخة المحلية.\nاستخدم زر (إنشاء نسخة احتياطية) لحفظ ملف النسخة على جهازك.");
+            });
+        }
+
+        // --- System Settings --- 
+        document.getElementById("save-system-settings").addEventListener("click", () => {
+            const systemSettings = {
+                language: document.getElementById("language").value,
+                theme: document.getElementById("theme").value,
+                notifications: {
+                    lowStock: document.getElementById("notification-low-stock").checked,
+                    paymentDue: document.getElementById("notification-payment-due").checked,
+                    priceChange: document.getElementById("notification-price-change").checked,
+                    systemUpdates: document.getElementById("notification-system-updates").checked
+                },
+                advanced: {
+                    autoLogout: document.getElementById("setting-auto-logout").checked,
+                    confirmDelete: document.getElementById("setting-confirm-delete").checked,
+                    autoSave: document.getElementById("setting-auto-save").checked,
+                    debugMode: document.getElementById("setting-debug-mode").checked
+                }
+            };
+            
+            // In a real implementation, you would send the data to the server
+            ipcRenderer.send("save-system-settings", systemSettings);
+            
+            // Apply theme immediately
+            if (systemSettings.theme === "dark") {
+                document.documentElement.classList.add("dark-theme");
+            } else {
+                document.documentElement.classList.remove("dark-theme");
+            }
+            
+            alert("تم حفظ إعدادات النظام بنجاح");
+        });
+        
+        document.getElementById("reset-system-settings").addEventListener("click", () => {
+            if (confirm("هل أنت متأكد من إعادة تعيين جميع الإعدادات إلى الوضع الافتراضي؟")) {
+                // Reset form values
+                document.getElementById("language").value = "ar";
+                document.getElementById("theme").value = "light";
+                
+                document.getElementById("notification-low-stock").checked = true;
+                document.getElementById("notification-payment-due").checked = true;
+                document.getElementById("notification-price-change").checked = true;
+                document.getElementById("notification-system-updates").checked = false;
+                
+                document.getElementById("setting-auto-logout").checked = true;
+                document.getElementById("setting-confirm-delete").checked = true;
+                document.getElementById("setting-auto-save").checked = false;
+                document.getElementById("setting-debug-mode").checked = false;
+                
+                // In a real implementation, you would send a request to reset settings
+                ipcRenderer.send("reset-system-settings");
+                
+                alert("تم إعادة تعيين الإعدادات إلى الوضع الافتراضي");
+            }
+        });
+
+        // --- IPC Response Handlers --- 
+        ipcRenderer.on("company-settings-saved", (event, result) => {
+            if (result.success) {
+                alert("تم حفظ معلومات الشركة بنجاح");
+            } else {
+                alert("حدث خطأ أثناء حفظ معلومات الشركة");
+            }
+        });
+        
+        ipcRenderer.on("user-saved", (event, result) => {
+            if (result.success) {
+                alert("تم حفظ بيانات المستخدم بنجاح");
+                // Reload user list
+                ipcRenderer.send("get-users");
+            } else {
+                alert("حدث خطأ أثناء حفظ بيانات المستخدم");
+            }
+        });
+        
+        ipcRenderer.on("backup-created", (event, result) => {
+            if (result.success) {
+                alert(`تم إنشاء النسخة الاحتياطية بنجاح وحفظها في: ${result.filePath}`);
+                // Reload backup list
+                ipcRenderer.send("get-backups");
+            } else {
+                alert("حدث خطأ أثناء إنشاء النسخة الاحتياطية");
+            }
+        });
+
+        // --- Initial Load --- 
+        document.addEventListener("DOMContentLoaded", () => {
+            // Load company settings
+            ipcRenderer.send("get-company-settings");
+            
+            // Load users
+            ipcRenderer.send("get-users");
+            
+            // Load backups
+            ipcRenderer.send("get-backups");
+            
+            // Load system settings
+            ipcRenderer.send("get-system-settings");
+        });
+        
+        // --- Company Settings Response --- 
+        ipcRenderer.on("company-settings", (event, settings) => {
+            if (settings) {
+                document.getElementById("company-name").value = settings.name || "";
+                document.getElementById("company-phone").value = settings.phone || "";
+                document.getElementById("company-email").value = settings.email || "";
+                document.getElementById("company-tax").value = settings.taxNumber || "";
+                document.getElementById("company-address").value = settings.address || "";
+                
+                if (settings.logoPath) {
+                    document.querySelector(".logo-preview").src = settings.logoPath;
+                }
+            }
+        });
+        
+        // --- System Settings Response --- 
+        ipcRenderer.on("system-settings", (event, settings) => {
+            if (settings) {
+                document.getElementById("language").value = settings.language || "ar";
+                document.getElementById("theme").value = settings.theme || "light";
+                
+                if (settings.notifications) {
+                    document.getElementById("notification-low-stock").checked = settings.notifications.lowStock !== false;
+                    document.getElementById("notification-payment-due").checked = settings.notifications.paymentDue !== false;
+                    document.getElementById("notification-price-change").checked = settings.notifications.priceChange !== false;
+                    document.getElementById("notification-system-updates").checked = !!settings.notifications.systemUpdates;
+                }
+                
+                if (settings.advanced) {
+                    document.getElementById("setting-auto-logout").checked = settings.advanced.autoLogout !== false;
+                    document.getElementById("setting-confirm-delete").checked = settings.advanced.confirmDelete !== false;
+                    document.getElementById("setting-auto-save").checked = !!settings.advanced.autoSave;
+                    document.getElementById("setting-debug-mode").checked = !!settings.advanced.debugMode;
+                }
+                
+                // Apply theme
+                if (settings.theme === "dark") {
+                    document.documentElement.classList.add("dark-theme");
+                } else {
+                    document.documentElement.classList.remove("dark-theme");
+                }
+            }
+        });
+    </script>
+</body>
+</html>

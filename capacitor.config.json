@@ -1,0 +1,13 @@
+{
+  "appId": "com.engineer.poultry",
+  "appName": "EngineerPoultrySystem",
+  "webDir": "app",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#f3f4f6"
+  }
+}

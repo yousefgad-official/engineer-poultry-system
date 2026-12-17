@@ -1,0 +1,68 @@
+name: Build Windows installer and Android APK
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  windows:
+    name: Windows installer (setup.exe)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build NSIS installer
+        run: npx electron-builder --win nsis --publish never
+      - name: List output
+        run: dir dist
+        shell: cmd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EngineerPoultrySystem-Windows-Setup
+          path: dist/*.exe
+          if-no-files-found: error
+
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - name: Install dependencies
+        run: |
+          npm install --no-audit --no-fund
+          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+      - name: Add Android platform
+        run: |
+          npx cap add android
+          npx cap sync android
+      - name: Set Arabic app name
+        run: node scripts/patch-android.js
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+      - name: Collect APK
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/EngineerPoultrySystem.apk
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EngineerPoultrySystem-Android-APK
+          path: out/EngineerPoultrySystem.apk
+          if-no-files-found: error

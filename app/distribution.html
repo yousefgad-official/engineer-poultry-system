@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <script src="./js/bridge.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التوزيع اليومي للكتاكيت - نظام إدارة شركة الدواجن</title>
+    <link rel="stylesheet" href="./styles/tailwind.css">
+    <link rel="stylesheet" href="./styles/main.css">
+</head>
+<body class="bg-gray-100 font-cairo">
+    <div class="app-container">
+        <!-- القائمة الجانبية ستكون مشتركة مع باقي الصفحات -->
+        <div class="sidebar">
+            <!-- محتوى القائمة الجانبية -->
+        </div>
+        
+        <!-- المحتوى الرئيسي -->
+        <div class="content-container">
+            <!-- الرأس -->
+            <div class="header">
+                <div>
+                    <h1 class="text-xl font-bold">التوزيع اليومي للكتاكيت</h1>
+                </div>
+                
+                <div class="flex items-center">
+                    <!-- معلومات المستخدم والتاريخ -->
+                </div>
+            </div>
+            
+            <!-- محتوى الصفحة -->
+            <div class="p-4">
+                <!-- لوحة الإحصائيات -->
+                <div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-4">
+                    <div class="card bg-blue-50">
+                        <div class="text-sm text-gray-500">إجمالي التوزيع اليوم</div>
+                        <div class="mt-2 text-2xl font-bold" id="today-total-quantity">0</div>
+                        <div class="mt-1 text-sm text-gray-500">كتكوت</div>
+                    </div>
+                    
+                    <div class="card bg-green-50">
+                        <div class="text-sm text-gray-500">إجمالي المبيعات اليوم</div>
+                        <div class="mt-2 text-2xl font-bold" id="today-total-amount">0</div>
+                        <div class="mt-1 text-sm text-gray-500">جنيه</div>
+                    </div>
+                    
+                    <div class="card bg-purple-50">
+                        <div class="text-sm text-gray-500">إجمالي التوزيع هذا الأسبوع</div>
+                        <div class="mt-2 text-2xl font-bold" id="week-total-quantity">0</div>
+                        <div class="mt-1 text-sm text-gray-500">كتكوت</div>
+                    </div>
+                    
+                    <div class="card bg-amber-50">
+                        <div class="text-sm text-gray-500">إجمالي المبيعات هذا الأسبوع</div>
+                        <div class="mt-2 text-2xl font-bold" id="week-total-amount">0</div>
+                        <div class="mt-1 text-sm text-gray-500">جنيه</div>
+                    </div>
+                </div>
+                
+                <!-- أزرار الإجراءات -->
+                <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <button id="add-distribution-btn" class="btn btn-primary">
+                            <i class="icon-plus ml-1"></i>
+                            توزيع جديد
+                        </button>
+                    </div>
+                    
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="relative">
+                            <input type="text" id="search-input" placeholder="بحث..." class="form-control pl-8">
+                            <i class="icon-search absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        </div>
+                        
+                        <div>
+                            <button id="filter-btn" class="btn btn-secondary">
+                                <i class="icon-filter ml-1"></i>
+                                تصفية
+                            </button>
+                        </div>
+                        
+                        <div>
+                            <button id="export-excel-btn" class="btn btn-secondary">
+                                <i class="icon-file-excel ml-1"></i>
+                                تصدير Excel
+                            </button>
+                        </div>
+                        
+                        <div>
+                            <button id="export-pdf-btn" class="btn btn-secondary">
+                                <i class="icon-file-pdf ml-1"></i>
+                                تصدير PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- فلاتر البحث (مخفية افتراضياً) -->
+                <div id="filters-container" class="mb-4 hidden rounded-md border bg-white p-4">
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
+                        <div>
+                            <label for="filter-start-date" class="mb-1 block text-sm font-medium">من تاريخ</label>
+                            <input type="date" id="filter-start-date" class="form-control">
+                        </div>
+                        
+                        <div>
+                            <label for="filter-end-date" class="mb-1 block text-sm font-medium">إلى تاريخ</label>
+                            <input type="date" id="filter-end-date" class="form-control">
+                        </div>
+                        
+                        <div>
+                            <label for="filter-customer" class="mb-1 block text-sm font-medium">العميل</label>
+                            <select id="filter-customer" class="form-control">
+                                <option value="">جميع العملاء</option>
+                                <!-- سيتم ملء هذه القائمة ديناميكياً -->
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label for="filter-chick-type" class="mb-1 block text-sm font-medium">نوع الكتاكيت</label>
+                            <select id="filter-chick-type" class="form-control">
+                                <option value="">جميع الأنواع</option>
+                                <!-- سيتم ملء هذه القائمة ديناميكياً -->
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 flex justify-end">
+                        <button id="apply-filters-btn" class="btn btn-primary">تطبيق</button>
+                        <button id="reset-filters-btn" class="btn btn-secondary mr-2">إعادة ضبط</button>
+                    </div>
+                </div>
+                
+                <!-- جدول التوزيعات -->
+                <div class="card">
+                    <div class="overflow-x-auto">
+                        <table class="w-full table-auto border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th class="border-b p-3 text-right">التاريخ</th>
+                                    <th class="border-b p-3 text-right">العميل</th>
+                                    <th class="border-b p-3 text-right">نوع الكتاكيت</th>
+                                    <th class="border-b p-3 text-right">الكمية</th>
+                                    <th class="border-b p-3 text-right">سعر الوحدة</th>
+                                    <th class="border-b p-3 text-right">الإجمالي</th>
+                                    <th class="border-b p-3 text-right">الحالة</th>
+                                    <th class="border-b p-3 text-right">الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="distributions-table-body">
+                                <!-- سيتم ملء هذا الجدول ديناميكياً -->
+                                <tr>
+                                    <td colspan="8" class="p-4 text-center text-gray-500">جاري تحميل البيانات...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- نموذج إضافة/تعديل توزيع (مخفي افتراضياً) -->
+    <div id="distribution-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title" class="text-lg font-bold">توزيع جديد</h2>
+                <button id="close-modal-btn" class="close-btn">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <form id="distribution-form" class="space-y-4">
+                    <input type="hidden" id="distribution-id">
+                    
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <div>
+                            <label for="distribution-date" class="mb-1 block text-sm font-medium">التاريخ</label>
+                            <input type="date" id="distribution-date" class="form-control" required>
+                        </div>
+                        
+                        <div>
+                            <label for="distribution-customer" class="mb-1 block text-sm font-medium">العميل</label>
+                            <select id="distribution-customer" class="form-control" required>
+                                <option value="">اختر العميل</option>
+                                <!-- سيتم ملء هذه القائمة ديناميكياً -->
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label for="distribution-chick-type" class="mb-1 block text-sm font-medium">نوع الكتاكيت</label>
+                            <select id="distribution-chick-type" class="form-control" required>
+                                <option value="">اختر النوع</option>
+                                <!-- سيتم ملء هذه القائمة ديناميكياً -->
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label for="distribution-quantity" class="mb-1 block text-sm font-medium">الكمية</label>
+                            <input type="number" id="distribution-quantity" class="form-control" min="1" required>
+                        </div>
+                        
+                        <div>
+                            <label for="distribution-unit-price" class="mb-1 block text-sm font-medium">سعر الوحدة</label>
+                            <input type="number" id="distribution-unit-price" class="form-control" min="0" step="0.01" required>
+                        </div>
+                        
+                        <div>
+                            <label for="distribution-total-price" class="mb-1 block text-sm font-medium">الإجمالي</label>
+                            <input type="number" id="distribution-total-price" class="form-control" readonly>
+                        </div>
+                        
+                        <div class="md:col-span-2">
+                            <label for="distribution-notes" class="mb-1 block text-sm font-medium">ملاحظات</label>
+                            <textarea id="distribution-notes" class="form-control" rows="2"></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end">
+                        <button type="submit" id="save-distribution-btn" class="btn btn-primary">حفظ</button>
+                        <button type="button" id="cancel-distribution-btn" class="btn btn-secondary mr-2">إلغاء</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // تهيئة الاتصال بالعملية الرئيسية
+        // عناصر الصفحة
+        const addDistributionBtn = document.getElementById('add-distribution-btn');
+        const filterBtn = document.getElementById('filter-btn');
+        const filtersContainer = document.getElementById('filters-container');
+        const applyFiltersBtn = document.getElementById('apply-filters-btn');
+        const resetFiltersBtn = document.getElementById('reset-filters-btn');
+        const distributionsTableBody = document.getElementById('distributions-table-body');
+        const searchInput = document.getElementById('search-input');
+        const exportExcelBtn = document.getElementById('export-excel-btn');
+        const exportPdfBtn = document.getElementById('export-pdf-btn');
+        
+        // عناصر النموذج
+        const distributionModal = document.getElementById('distribution-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const distributionForm = document.getElementById('distribution-form');
+        const distributionId = document.getElementById('distribution-id');
+        const distributionDate = document.getElementById('distribution-date');
+        const distributionCustomer = document.getElementById('distribution-customer');
+        const distributionChickType = document.getElementById('distribution-chick-type');
+        const distributionQuantity = document.getElementById('distribution-quantity');
+        const distributionUnitPrice = document.getElementById('distribution-unit-price');
+        const distributionTotalPrice = document.getElementById('distribution-total-price');
+        const distributionNotes = document.getElementById('distribution-notes');
+        const saveDistributionBtn = document.getElementById('save-distribution-btn');
+        const cancelDistributionBtn = document.getElementById('cancel-distribution-btn');
+        
+        // عناصر الفلاتر
+        const filterStartDate = document.getElementById('filter-start-date');
+        const filterEndDate = document.getElementById('filter-end-date');
+        const filterCustomer = document.getElementById('filter-customer');
+        const filterChickType = document.getElementById('filter-chick-type');
+        
+        // عناصر الإحصائيات
+        const todayTotalQuantity = document.getElementById('today-total-quantity');
+        const todayTotalAmount = document.getElementById('today-total-amount');
+        const weekTotalQuantity = document.getElementById('week-total-quantity');
+        const weekTotalAmount = document.getElementById('week-total-amount');
+        
+        // المتغيرات العامة
+        let currentFilters = {};
+        let customers = [];
+        let chickTypes = [];
+        let distributions = [];
+        
+        // التحقق من وجود مستخدم مسجل الدخول
+        document.addEventListener('DOMContentLoaded', async () => {
+            const currentUserJSON = localStorage.getItem('currentUser');
+            
+            if (!currentUserJSON) {
+                // إعادة التوجيه إلى صفحة تسجيل الدخول إذا لم يكن هناك مستخدم مسجل الدخول
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // تهيئة التاريخ الحالي
+            const today = new Date().toISOString().split('T')[0];
+            distributionDate.value = today;
+            
+            // جلب قوائم العملاء وأنواع الكتاكيت
+            await loadCustomers();
+            await loadChickTypes();
+            
+            // جلب قائمة التوزيعات
+            await loadDistributions();
+            
+            // جلب إحصائيات التوزيع
+            await loadDistributionStats();
+            
+            // تهيئة الأحداث
+            setupEventListeners();
+        });
+        
+        // دالة لجلب قائمة العملاء
+        async function loadCustomers() {
+            try {
+                const result = await ipcRenderer.invoke('customer:getAll');
+                
+                if (result.success) {
+                    customers = result.customers;
+                    
+                    // ملء قائمة العملاء في النموذج
+                    distributionCustomer.innerHTML = '<option value="">اختر العميل</option>';
+                    filterCustomer.innerHTML = '<option value="">جميع العملاء</option>';
+                    
+                    customers.forEach(customer => {
+                        const option = document.createElement('option');
+                        option.value = customer.id;
+                        option.textContent = customer.name;
+                        
+                        const filterOption = option.cloneNode(true);
+                        
+                        distributionCustomer.appendChild(option);
+                        filterCustomer.appendChild(filterOption);
+                    });
+                }
+            } catch (error) {
+                console.error('خطأ في جلب قائمة العملاء:', error);
+                showNotification('حدث خطأ أثناء جلب قائمة العملاء', 'error');
+            }
+        }
+        
+        // دالة لجلب قائمة أنواع الكتاكيت
+        async function loadChickTypes() {
+            try {
+                const result = await ipcRenderer.invoke('chickType:getAll');
+                
+                if (result.success) {
+                    chickTypes = result.chickTypes;
+                    
+                    // ملء قائمة أنواع الكتاكيت في النموذج
+                    distributionChickType.innerHTML = '<option value="">اختر النوع</option>';
+                    filterChickType.innerHTML = '<option value="">جميع الأنواع</option>';
+                    
+                    chickTypes.forEach(type => {
+                        const option = document.createElement('option');
+                        option.value = type.id;
+                        option.textContent = type.name;
+                        
+                        const filterOption = option.cloneNode(true);
+                        
+                        distributionChickType.appendChild(option);
+                        filterChickType.appendChild(filterOption);
+                    });
+                    
+                    // تهيئة حدث تغيير نوع الكتاكيت لجلب السعر اليومي
+                    distributionChickType.addEventListener('change', async () => {
+                        const chickTypeId = distributionChickType.value;
+                        
+                        if (chickTypeId) {
+                            try {
+                                const result = await ipcRenderer.invoke('dailyPrice:getLatest', chickTypeId);
+                                
+                                if (result.success && result.price) {
+                                    distributionUnitPrice.value = result.price.price;
+                                    updateTotalPrice();
+                                }
+                            } catch (error) {
+                                console.error('خطأ في جلب السعر اليومي:', error);
+                            }
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('خطأ في جلب قائمة أنواع الكتاكيت:', error);
+                showNotification('حدث خطأ أثناء جلب قائمة أنواع الكتاكيت', 'error');
+            }
+        }
+        
+        // دالة لجلب قائمة التوزيعات
+        async function loadDistributions() {
+            try {
+                distributionsTableBody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-gray-500">جاري تحميل البيانات...</td></tr>';
+                
+                const result = await ipcRenderer.invoke('distribution:getAll', currentFilters);
+                
+                if (result.success) {
+                    distributions = result.distributions;
+                    
+                    if (distributions.length === 0) {
+                        distributionsTableBody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-gray-500">لا توجد توزيعات</td></tr>';
+                        return;
+                    }
+                    
+                    // عرض التوزيعات في الجدول
+                    distributionsTableBody.innerHTML = '';
+                    
+                    distributions.forEach(distribution => {
+                        const row = document.createElement('tr');
+                        row.className = 'hover:bg-gray-50';
+                        
+                        // تنسيق التاريخ
+                        const date = new Date(distribution.date);
+                        const formattedDate = date.toLocaleDateString('ar-EG');
+                        
+                        // تنسيق الحالة
+                        let statusClass = '';
+                        let statusText = '';
+                        
+                        switch (distribution.status) {
+                            case 'completed':
+                                statusClass = 'bg-green-100 text-green-800';
+                                statusText = 'مكتمل';
+                                break;
+                            case 'cancelled':
+                                statusClass = 'bg-red-100 text-red-800';
+                                statusText = 'ملغي';
+                                break;
+                            default:
+                                statusClass = 'bg-yellow-100 text-yellow-800';
+                                statusText = 'قيد الانتظار';
+                        }
+                        
+                        row.innerHTML = `
+                            <td class="border-b p-3">${formattedDate}</td>
+                            <td class="border-b p-3">${distribution.customer ? distribution.customer.name : '-'}</td>
+                            <td class="border-b p-3">${distribution.chickType ? distribution.chickType.name : '-'}</td>
+                            <td class="border-b p-3">${distribution.quantity}</td>
+                            <td class="border-b p-3">${distribution.unitPrice}</td>
+                            <td class="border-b p-3">${distribution.totalPrice}</td>
+                            <td class="border-b p-3">
+                                <span class="rounded-full px-2 py-1 text-xs ${statusClass}">${statusText}</span>
+                            </td>
+                            <td class="border-b p-3">
+                                <div class="flex space-x-2">
+                                    <button class="edit-btn text-blue-600 hover:text-blue-800" data-id="${distribution.id}">
+                                        <i class="icon-edit"></i>
+                                    </button>
+                                    <button class="delete-btn text-red-600 hover:text-red-800" data-id="${distribution.id}">
+                                        <i class="icon-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        `;
+                        
+                        distributionsTableBody.appendChild(row);
+                    });
+                    
+                    // تهيئة أزرار التعديل والحذف
+                    document.querySelectorAll('.edit-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const id = btn.getAttribute('data-id');
+                            editDistribution(id);
+                        });
+                    });
+                    
+                    document.querySelectorAll('.delete-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const id = btn.getAttribute('data-id');
+                            deleteDistribution(id);
+                        });
+                    });
+                } else {
+                    distributionsTableBody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-gray-500">حدث خطأ أثناء جلب البيانات</td></tr>';
+                    showNotification(result.message || 'حدث خطأ أثناء جلب قائمة التوزيعات', 'error');
+                }
+            } catch (error) {
+                console.error('خطأ في جلب قائمة التوزيعات:', error);
+                distributionsTableBody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-gray-500">حدث خطأ أثناء جلب البيانات</td></tr>';
+                showNotification('حدث خطأ أثناء جلب قائمة التوزيعات', 'error');
+            }
+        }
+        
+        // دالة لجلب إحصائيات التوزيع
+        async function loadDistributionStats() {
+            try {
+                // إحصائيات اليوم
+                const dayResult = await ipcRenderer.invoke('distribution:getStats', 'day');
+                
+                if (dayResult.success) {
+                    todayTotalQuantity.textContent = dayResult.stats.totalQuantity.toLocaleString('ar-EG');
+                    todayTotalAmount.textContent = dayResult.stats.totalAmount.toLocaleString('ar-EG');
+                }
+                
+                // إحصائيات الأسبوع
+                const weekResult = await ipcRenderer.invoke('distribution:getStats', 'week');
+                
+                if (weekResult.success) {
+                    weekTotalQuantity.textContent = weekResult.stats.totalQuantity.toLocaleString('ar-EG');
+                    weekTotalAmount.textContent = weekResult.stats.totalAmount.toLocaleString('ar-EG');
+                }
+            } catch (error) {
+                console.error('خطأ في جلب إحصائيات التوزيع:', error);
+            }
+        }
+        
+        // دالة لتهيئة الأحداث
+        function setupEventListeners() {
+            // حدث إضافة توزيع جديد
+            addDistributionBtn.addEventListener('click', () => {
+                openDistributionModal();
+            });
+            
+            // حدث إظهار/إخفاء الفلاتر
+            filterBtn.addEventListener('click', () => {
+                filtersContainer.classList.toggle('hidden');
+            });
+            
+            // حدث تطبيق الفلاتر
+            applyFiltersBtn.addEventListener('click', () => {
+                applyFilters();
+            });
+            
+            // حدث إعادة ضبط الفلاتر
+            resetFiltersBtn.addEventListener('click', () => {
+                resetFilters();
+            });
+            
+            // حدث البحث
+            searchInput.addEventListener('input', () => {
+                // تنفيذ البحث بعد توقف المستخدم عن الكتابة
+                clearTimeout(searchInput.timeout);
+                searchInput.timeout = setTimeout(() => {
+                    applyFilters();
+                }, 500);
+            });
+            
+            // حدث تصدير إلى Excel
+            exportExcelBtn.addEventListener('click', () => {
+                exportToExcel();
+            });
+            
+            // حدث تصدير إلى PDF
+            exportPdfBtn.addEventListener('click', () => {
+                exportToPDF();
+            });
+            
+            // أحداث النموذج
+            closeModalBtn.addEventListener('click', () => {
+                closeDistributionModal();
+            });
+            
+            cancelDistributionBtn.addEventListener('click', () => {
+                closeDistributionModal();
+            });
+            
+            // حدث تغيير الكمية أو السعر
+            distributionQuantity.addEventListener('input', updateTotalPrice);
+            distributionUnitPrice.addEventListener('input', updateTotalPrice);
+            
+            // حدث تقديم النموذج
+            distributionForm.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                await saveDistribution();
+            });
+        }
+        
+        // دالة لفتح نموذج التوزيع
+        function openDistributionModal(distribution = null) {
+            // تهيئة النموذج
+            distributionForm.reset();
+            
+            if (distribution) {
+                // تعديل توزيع موجود
+                modalTitle.textContent = 'تعديل توزيع';
+                distributionId.value = distribution.id;
+                distributionDate.value = distribution.date;
+                distributionCustomer.value = distribution.customerId;
+                distributionChickType.value = distribution.chickTypeId;
+                distributionQuantity.value = distribution.quantity;
+                distributionUnitPrice.value = distribution.unitPrice;
+                distributionTotalPrice.value = distribution.totalPrice;
+                distributionNotes.value = distribution.notes || '';
+            } else {
+                // إضافة توزيع جديد
+                modalTitle.textContent = 'توزيع جديد';
+                distributionId.value = '';
+                const today = new Date().toISOString().split('T')[0];
+                distributionDate.value = today;
+            }
+            
+            // إظهار النموذج
+            distributionModal.classList.remove('hidden');
+            
+            // تحديث إجمالي السعر
+            updateTotalPrice();
+        }
+        
+        // دالة لإغلاق نموذج التوزيع
+        function closeDistributionModal() {
+            distributionModal.classList.add('hidden');
+        }
+        
+        // دالة لتحديث إجمالي السعر
+        function updateTotalPrice() {
+            const quantity = parseFloat(distributionQuantity.value) || 0;
+            const unitPrice = parseFloat(distributionUnitPrice.value) || 0;
+            const totalPrice = quantity * unitPrice;
+            
+            distributionTotalPrice.value = totalPrice.toFixed(2);
+        }
+        
+        // دالة لحفظ التوزيع
+        async function saveDistribution() {
+            try {
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                
+                if (!currentUser) {
+                    showNotification('يجب تسجيل الدخول أولاً', 'error');
+                    return;
+                }
+                
+                const distributionData = {
+                    date: distributionDate.value,
+                    customerId: distributionCustomer.value,
+                    chickTypeId: distributionChickType.value,
+                    quantity: parseInt(distributionQuantity.value),
+                    unitPrice: parseFloat(distributionUnitPrice.value),
+                    notes: distributionNotes.value
+                };
+                
+                let result;
+                
+                if (distributionId.value) {
+                    // تعديل توزيع موجود
+                    result = await ipcRenderer.invoke('distribution:update', distributionId.value, distributionData, currentUser.id);
+                } else {
+                    // إضافة توزيع جديد
+                    result = await ipcRenderer.invoke('distribution:add', distributionData, currentUser.id);
+                }
+                
+                if (result.success) {
+                    showNotification(distributionId.value ? 'تم تعديل التوزيع بنجاح' : 'تم إضافة التوزيع بنجاح', 'success');
+                    closeDistributionModal();
+                    
+                    // إعادة تحميل البيانات
+                    await loadDistributions();
+                    await loadDistributionStats();
+                } else {
+                    showNotification(result.message || 'حدث خطأ أثناء حفظ التوزيع', 'error');
+                }
+            } catch (error) {
+                console.error('خطأ في حفظ التوزيع:', error);
+                showNotification('حدث خطأ أثناء حفظ التوزيع', 'error');
+            }
+        }
+        
+        // دالة لتعديل توزيع
+        function editDistribution(id) {
+            const distribution = distributions.find(d => d.id == id);
+            
+            if (distribution) {
+                openDistributionModal(distribution);
+            }
+        }
+        
+        // دالة لحذف توزيع
+        async function deleteDistribution(id) {
+            if (!confirm('هل أنت متأكد من حذف هذا التوزيع؟')) {
+                return;
+            }
+            
+            try {
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                
+                if (!currentUser) {
+                    showNotification('يجب تسجيل الدخول أولاً', 'error');
+                    return;
+                }
+                
+                const result = await ipcRenderer.invoke('distribution:delete', id, currentUser.id);
+                
+                if (result.success) {
+                    showNotification('تم حذف التوزيع بنجاح', 'success');
+                    
+                    // إعادة تحميل البيانات
+                    await loadDistributions();
+                    await loadDistributionStats();
+                } else {
+                    showNotification(result.message || 'حدث خطأ أثناء حذف التوزيع', 'error');
+                }
+            } catch (error) {
+                console.error('خطأ في حذف التوزيع:', error);
+                showNotification('حدث خطأ أثناء حذف التوزيع', 'error');
+            }
+        }
+        
+        // دالة لتطبيق الفلاتر
+        function applyFilters() {
+            currentFilters = {
+                startDate: filterStartDate.value || null,
+                endDate: filterEndDate.value || null,
+                customerId: filterCustomer.value || null,
+                chickTypeId: filterChickType.value || null,
+                search: searchInput.value || null
+            };
+            
+            loadDistributions();
+            filtersContainer.classList.add('hidden');
+        }
+        
+        // دالة لإعادة ضبط الفلاتر
+        function resetFilters() {
+            filterStartDate.value = '';
+            filterEndDate.value = '';
+            filterCustomer.value = '';
+            filterChickType.value = '';
+            searchInput.value = '';
+            
+            currentFilters = {};
+            
+            loadDistributions();
+            filtersContainer.classList.add('hidden');
+        }
+        
+        // دالة لتصدير البيانات إلى Excel
+        function exportToExcel() {
+            // سيتم تنفيذ هذه الوظيفة لاحقاً
+            showNotification('سيتم تنفيذ هذه الوظيفة قريباً', 'info');
+        }
+        
+        // دالة لتصدير البيانات إلى PDF
+        function exportToPDF() {
+            // سيتم تنفيذ هذه الوظيفة لاحقاً
+            showNotification('سيتم تنفيذ هذه الوظيفة قريباً', 'info');
+        }
+        
+        // دالة لعرض إشعار
+        function showNotification(message, type = 'info') {
+            // سيتم تنفيذ هذه الوظيفة لاحقاً
+            alert(message);
+        }
+    </script>
+</body>
+</html>

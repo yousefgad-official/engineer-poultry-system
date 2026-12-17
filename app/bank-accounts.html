@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <script src="./js/bridge.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الحسابات البنكية - المهندس للإنتاج الداجني</title>
+    <!-- Include Font Awesome for icons -->
+    <link rel="stylesheet" href="./vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="./styles/tailwind.css">
+    <link rel="stylesheet" href="./styles/main.css">
+    <style>
+        /* Custom styles for bank accounts page if needed */
+        .bank-logo {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+            margin-left: 10px;
+            border-radius: var(--border-radius-sm);
+        }
+        
+        .bank-name-container {
+            display: flex;
+            align-items: center;
+        }
+        
+        .transaction-type-deposit {
+            color: var(--success-color);
+            font-weight: bold;
+        }
+        
+        .transaction-type-withdrawal {
+            color: var(--danger-color);
+            font-weight: bold;
+        }
+        
+        .transaction-type-transfer {
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+        
+        .bank-accounts-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .summary-card {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .summary-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .summary-title {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 10px;
+        }
+        
+        .summary-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--text-dark);
+        }
+        
+        .summary-change {
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+        
+        .change-up {
+            color: var(--success-color);
+        }
+        
+        .change-down {
+            color: var(--danger-color);
+        }
+        
+        /* Tabs for Accounts/Transactions */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+        .tab-button {
+            padding: 0.8rem 1.5rem;
+            cursor: pointer;
+            border: none;
+            background-color: transparent;
+            color: var(--text-light);
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+        }
+        .tab-button.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Transaction chart container */
+        .transaction-chart {
+            width: 100%;
+            height: 300px;
+            background-color: var(--bg-light);
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <img src="assets/logo.png" alt="شعار المهندس" class="sidebar-logo">
+                <h1 class="sidebar-title">المهندس للإنتاج الداجني</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="sidebar-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>لوحة التحكم</span>
+                </a>
+                <a href="suppliers.html" class="sidebar-item">
+                    <i class="fas fa-truck-loading"></i>
+                    <span>الموردين</span>
+                </a>
+                <a href="customers.html" class="sidebar-item">
+                    <i class="fas fa-users"></i>
+                    <span>العملاء</span>
+                </a>
+                 <a href="chick-prices.html" class="sidebar-item">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>أسعار الكتاكيت</span>
+                </a>
+                <a href="chick-distribution.html" class="sidebar-item">
+                    <i class="fas fa-truck"></i>
+                    <span>توزيع الكتاكيت</span>
+                </a>
+                 <a href="invoices.html" class="sidebar-item">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>الفواتير</span>
+                </a>
+                 <a href="expenses.html" class="sidebar-item">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>المصروفات</span>
+                </a>
+                <a href="bank-accounts.html" class="sidebar-item active"> <!-- Active item -->
+                    <i class="fas fa-university"></i>
+                    <span>الحسابات البنكية</span>
+                </a>
+                <a href="vehicles.html" class="sidebar-item">
+                    <i class="fas fa-car"></i>
+                    <span>السيارات والأصول</span>
+                </a>
+                <a href="employees.html" class="sidebar-item">
+                    <i class="fas fa-users-cog"></i>
+                    <span>الموظفين</span>
+                </a>
+                 <a href="reports.html" class="sidebar-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>التقارير</span>
+                </a>
+                 <a href="complaints.html" class="sidebar-item">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>الشكاوى والمقترحات</span>
+                </a>
+                 <a href="supplier-evaluation.html" class="sidebar-item">
+                    <i class="fas fa-star"></i>
+                    <span>تقييم الموردين</span>
+                </a>
+                 <a href="notifications.html" class="sidebar-item">
+                    <i class="fas fa-bell"></i>
+                    <span>الإشعارات</span>
+                </a>
+                <a href="settings.html" class="sidebar-item">
+                    <i class="fas fa-cog"></i>
+                    <span>الإعدادات</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                تم تطويره بواسطة يوسف جاد<br>
+                للدعم: 01145849279
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content-wrapper">
+            <!-- Header -->
+            <header class="header">
+                <h2 class="header-title">إدارة الحسابات البنكية</h2>
+                <div class="user-info">
+                    <span id="user-fullname">اسم المستخدم</span>
+                    <button id="logout-button" class="btn btn-logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>تسجيل الخروج</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="content-container">
+                <!-- Summary Cards -->
+                <div class="bank-accounts-summary">
+                    <div class="summary-card">
+                        <div class="summary-title">إجمالي الرصيد</div>
+                        <div class="summary-value" id="total-balance">0.00 جنيه</div>
+                        <div class="summary-change change-up" id="total-balance-change">+0.00% منذ الشهر الماضي</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-title">إجمالي الإيداعات (الشهر الحالي)</div>
+                        <div class="summary-value" id="total-deposits">0.00 جنيه</div>
+                        <div class="summary-change change-up" id="deposits-change">+0.00% منذ الشهر الماضي</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-title">إجمالي المسحوبات (الشهر الحالي)</div>
+                        <div class="summary-value" id="total-withdrawals">0.00 جنيه</div>
+                        <div class="summary-change change-down" id="withdrawals-change">+0.00% منذ الشهر الماضي</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-title">عدد الحسابات النشطة</div>
+                        <div class="summary-value" id="active-accounts">0</div>
+                    </div>
+                </div>
+
+                <!-- Transaction Chart -->
+                <div class="card mb-4">
+                    <h3 class="card-title">حركة الحسابات البنكية</h3>
+                    <div class="transaction-chart" id="transactions-chart">
+                        <!-- Chart will be rendered here -->
+                    </div>
+                </div>
+
+                <!-- Tabs Navigation -->
+                <div class="tabs">
+                    <button class="tab-button active" data-tab="accounts-list">الحسابات البنكية</button>
+                    <button class="tab-button" data-tab="transactions-list">المعاملات المالية</button>
+                </div>
+
+                <!-- Tab Content: Accounts List -->
+                <div id="accounts-list" class="tab-content active">
+                    <div class="page-header flex justify-between items-center mb-4">
+                        <h3 class="page-title text-xl">قائمة الحسابات البنكية</h3>
+                        <button id="add-account-modal-btn" class="btn btn-primary">
+                            <i class="fas fa-plus"></i>
+                            <span>إضافة حساب جديد</span>
+                        </button>
+                    </div>
+
+                    <!-- Search and Filter Bar -->
+                    <div class="card mb-4">
+                        <div class="flex flex-wrap gap-4 items-center">
+                            <div class="flex-grow relative">
+                                <input type="text" id="account-search-input" class="form-control pr-10" placeholder="بحث باسم البنك أو رقم الحساب...">
+                                <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                            </div>
+                             <div class="form-group">
+                                <label for="account-filter-status" class="form-label">الحالة</label>
+                                <select id="account-filter-status" class="form-control">
+                                    <option value="">الكل</option>
+                                    <option value="active">نشط</option>
+                                    <option value="inactive">غير نشط</option>
+                                </select>
+                            </div>
+                            <button id="account-search-btn" class="btn btn-secondary self-end mb-3">
+                                <i class="fas fa-filter"></i>
+                                <span>تصفية</span>
+                            </button>
+                            <button id="account-export-excel-btn" class="btn btn-secondary bg-green-600 hover:bg-green-700 text-white self-end mb-3">
+                                <i class="fas fa-file-excel"></i>
+                                <span>تصدير Excel</span>
+                            </button>
+                            <button id="account-export-pdf-btn" class="btn btn-secondary bg-red-600 hover:bg-red-700 text-white self-end mb-3">
+                                <i class="fas fa-file-pdf"></i>
+                                <span>تصدير PDF</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Accounts Table -->
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>البنك</th>
+                                    <th>اسم الحساب</th>
+                                    <th>رقم الحساب</th>
+                                    <th>نوع الحساب</th>
+                                    <th>الرصيد الحالي</th>
+                                    <th>تاريخ الفتح</th>
+                                    <th>الحالة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="accounts-table-body">
+                                <!-- Data will be loaded here -->
+                                <tr><td colspan="8" class="text-center text-gray-500 py-4">جاري تحميل البيانات...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab Content: Transactions List -->
+                <div id="transactions-list" class="tab-content">
+                    <div class="page-header flex justify-between items-center mb-4">
+                        <h3 class="page-title text-xl">المعاملات المالية</h3>
+                        <button id="add-transaction-modal-btn" class="btn btn-primary">
+                            <i class="fas fa-plus"></i>
+                            <span>إضافة معاملة جديدة</span>
+                        </button>
+                    </div>
+
+                    <!-- Search and Filter Bar -->
+                    <div class="card mb-4">
+                        <div class="flex flex-wrap gap-4 items-center">
+                            <div class="flex-grow relative">
+                                <input type="text" id="transaction-search-input" class="form-control pr-10" placeholder="بحث بالوصف أو المبلغ...">
+                                <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                            </div>
+                            <div class="form-group">
+                                <label for="transaction-filter-type" class="form-label">نوع المعاملة</label>
+                                <select id="transaction-filter-type" class="form-control">
+                                    <option value="">الكل</option>
+                                    <option value="deposit">إيداع</option>
+                                    <option value="withdrawal">سحب</option>
+                                    <option value="transfer">تحويل</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="transaction-filter-account" class="form-label">الحساب</label>
+                                <select id="transaction-filter-account" class="form-control">
+                                    <option value="">الكل</option>
+                                    <!-- Account options will be loaded dynamically -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="transaction-filter-date-from" class="form-label">من تاريخ</label>
+                                <input type="date" id="transaction-filter-date-from" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="transaction-filter-date-to" class="form-label">إلى تاريخ</label>
+                                <input type="date" id="transaction-filter-date-to" class="form-control">
+                            </div>
+                            <button id="transaction-search-btn" class="btn btn-secondary self-end mb-3">
+                                <i class="fas fa-filter"></i>
+                                <span>تصفية</span>
+                            </button>
+                            <button id="transaction-export-excel-btn" class="btn btn-secondary bg-green-600 hover:bg-green-700 text-white self-end mb-3">
+                                <i class="fas fa-file-excel"></i>
+                                <span>تصدير Excel</span>
+                            </button>
+                            <button id="transaction-export-pdf-btn" class="btn btn-secondary bg-red-600 hover:bg-red-700 text-white self-end mb-3">
+                                <i class="fas fa-file-pdf"></i>
+                                <span>تصدير PDF</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Transactions Table -->
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>التاريخ</th>
+                                    <th>الحساب</th>
+                                    <th>نوع المعاملة</th>
+                                    <th>المبلغ</th>
+                                    <th>الوصف</th>
+                                    <th>الرصيد بعد المعاملة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactions-table-body">
+                                <!-- Data will be loaded here -->
+                                <tr><td colspan="7" class="text-center text-gray-500 py-4">جاري تحميل البيانات...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add/Edit Account Modal -->
+    <div id="account-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center" style="display: none; z-index: 100;">
+        <div class="card w-full max-w-3xl mx-auto">
+            <div class="card-header flex justify-between items-center">
+                <h4 id="account-modal-title" class="card-title">إضافة حساب بنكي جديد</h4>
+                <button class="close-modal-btn text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="account-form">
+                    <input type="hidden" id="account-id">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div class="form-group">
+                            <label for="account-bank-name" class="form-label">اسم البنك <span class="text-red-500">*</span></label>
+                            <input type="text" id="account-bank-name" class="form-control" required placeholder="مثال: البنك الأهلي المصري">
+                        </div>
+                        <div class="form-group">
+                            <label for="account-name" class="form-label">اسم الحساب <span class="text-red-500">*</span></label>
+                            <input type="text" id="account-name" class="form-control" required placeholder="مثال: حساب الشركة الرئيسي">
+                        </div>
+                        <div class="form-group">
+                            <label for="account-number" class="form-label">رقم الحساب <span class="text-red-500">*</span></label>
+                            <input type="text" id="account-number" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="account-type" class="form-label">نوع الحساب</label>
+                            <select id="account-type" class="form-control">
+                                <option value="current">حساب جاري</option>
+                                <option value="savings">حساب توفير</option>
+                                <option value="business">حساب أعمال</option>
+                                <option value="other">أخرى</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="account-branch" class="form-label">الفرع</label>
+                            <input type="text" id="account-branch" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="account-open-date" class="form-label">تاريخ فتح الحساب</label>
+                            <input type="date" id="account-open-date" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="account-initial-balance" class="form-label">الرصيد الافتتاحي <span class="text-red-500">*</span></label>
+                            <input type="number" step="0.01" id="account-initial-balance" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="account-status" class="form-label">الحالة <span class="text-red-500">*</span></label>
+                            <select id="account-status" class="form-control" required>
+                                <option value="active" selected>نشط</option>
+                                <option value="inactive">غير نشط</option>
+                            </select>
+                        </div>
+                        <div class="form-group md:col-span-2">
+                            <label for="account-notes" class="form-label">ملاحظات</label>
+                            <textarea id="account-notes" class="form-control" rows="2"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer mt-4 flex justify-end gap-2">
+                        <button type="button" class="btn btn-secondary bg-gray-300 text-gray-800 hover:bg-gray-400 cancel-modal-btn">إلغاء</button>
+                        <button type="submit" id="save-account-btn" class="btn btn-primary">حفظ الحساب</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Transaction Modal -->
+    <div id="transaction-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center" style="display: none; z-index: 100;">
+        <div class="card w-full max-w-3xl mx-auto">
+            <div class="card-header flex justify-between items-center">
+                <h4 id="transaction-modal-title" class="card-title">إضافة معاملة مالية جديدة</h4>
+                <button class="close-modal-btn text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="transaction-form">
+                    <input type="hidden" id="transaction-id">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div class="form-group">
+                            <label for="transaction-type" class="form-label">نوع المعاملة <span class="text-red-500">*</span></label>
+                            <select id="transaction-type" class="form-control" required>
+                                <option value="deposit">إيداع</option>
+                                <option value="withdrawal">سحب</option>
+                                <option value="transfer">تحويل</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="transaction-date" class="form-label">تاريخ المعاملة <span class="text-red-500">*</span></label>
+                            <input type="date" id="transaction-date" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="transaction-account-id" class="form-label">الحساب <span class="text-red-500">*</span></label>
+                            <select id="transaction-account-id" class="form-control" required>
+                                <option value="">اختر الحساب...</option>
+                                <!-- Account options will be loaded dynamically -->
+                            </select>
+                        </div>
+                        <div class="form-group" id="transfer-to-account-group" style="display: none;">
+                            <label for="transaction-to-account-id" class="form-label">الحساب المستلم <span class="text-red-500">*</span></label>
+                            <select id="transaction-to-account-id" class="form-control">
+                                <option value="">اختر الحساب المستلم...</option>
+                                <!-- Account options will be loaded dynamically -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="transaction-amount" class="form-label">المبلغ <span class="text-red-500">*</span></label>
+                            <input type="number" step="0.01" id="transaction-amount" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="transaction-reference" class="form-label">رقم المرجع</label>
+                            <input type="text" id="transaction-reference" class="form-control" placeholder="مثال: رقم الشيك، رقم التحويل">
+                        </div>
+                        <div class="form-group md:col-span-2">
+                            <label for="transaction-description" class="form-label">الوصف <span class="text-red-500">*</span></label>
+                            <textarea id="transaction-description" class="form-control" rows="2" required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer mt-4 flex justify-end gap-2">
+                        <button type="button" class="btn btn-secondary bg-gray-300 text-gray-800 hover:bg-gray-400 cancel-modal-btn">إلغاء</button>
+                        <button type="submit" id="save-transaction-btn" class="btn btn-primary">حفظ المعاملة</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Global Variables & Elements --- 
+        const logoutButton = document.getElementById("logout-button");
+        const userFullNameSpan = document.getElementById("user-fullname");
+        const tabs = document.querySelectorAll(".tab-button");
+        const tabContents = document.querySelectorAll(".tab-content");
+
+        // Account Elements
+        const addAccountModalBtn = document.getElementById("add-account-modal-btn");
+        const accountModal = document.getElementById("account-modal");
+        const accountForm = document.getElementById("account-form");
+        const accountsTableBody = document.getElementById("accounts-table-body");
+        const accountSearchBtn = document.getElementById("account-search-btn");
+
+        // Transaction Elements
+        const addTransactionModalBtn = document.getElementById("add-transaction-modal-btn");
+        const transactionModal = document.getElementById("transaction-modal");
+        const transactionForm = document.getElementById("transaction-form");
+        const transactionsTableBody = document.getElementById("transactions-table-body");
+        const transactionSearchBtn = document.getElementById("transaction-search-btn");
+        const transactionTypeSelect = document.getElementById("transaction-type");
+        const transferToAccountGroup = document.getElementById("transfer-to-account-group");
+        const transactionAccountIdSelect = document.getElementById("transaction-account-id");
+        const transactionToAccountIdSelect = document.getElementById("transaction-to-account-id");
+        const transactionFilterAccountSelect = document.getElementById("transaction-filter-account");
+
+        // --- Load User Info --- 
+        const currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+        if (currentUser && currentUser.fullName) {
+            userFullNameSpan.textContent = currentUser.fullName;
+        } else {
+            userFullNameSpan.textContent = "مستخدم"; // Default
+        }
+
+        // --- Logout --- 
+        logoutButton.addEventListener("click", () => {
+            sessionStorage.removeItem("currentUser");
+            ipcRenderer.send("logout");
+            window.location.href = "login.html";
+        });
+
+        // --- Sidebar Active State --- 
+        setActiveSidebarItem();
+        function setActiveSidebarItem() {
+            const currentPath = window.location.pathname.split("/").pop();
+            document.querySelectorAll(".sidebar-item").forEach(item => {
+                item.classList.toggle("active", item.getAttribute("href") === currentPath);
+            });
+        }
+
+        // --- Tab Handling --- 
+        tabs.forEach(tab => {
+            tab.addEventListener("click", () => {
+                tabs.forEach(t => t.classList.remove("active"));
+                tab.classList.add("active");
+                const targetTab = tab.getAttribute("data-tab");
+                tabContents.forEach(content => {
+                    content.classList.toggle("active", content.id === targetTab);
+                });
+                // Load data for the activated tab
+                if (targetTab === "accounts-list") loadAccounts();
+                if (targetTab === "transactions-list") loadTransactions();
+            });
+        });
+
+        // --- Modal Handling --- 
+        function openAccountModal(title, editMode = false, data = null) {
+            accountForm.reset();
+            document.getElementById("account-modal-title").textContent = title;
+            document.getElementById("account-id").value = "";
+
+            if (editMode && data) {
+                document.getElementById("account-id").value = data.id;
+                document.getElementById("account-bank-name").value = data.bankName || "";
+                document.getElementById("account-name").value = data.accountName || "";
+                document.getElementById("account-number").value = data.accountNumber || "";
+                document.getElementById("account-type").value = data.accountType || "current";
+                document.getElementById("account-branch").value = data.branch || "";
+                document.getElementById("account-open-date").value = data.openDate ? data.openDate.split("T")[0] : "";
+                document.getElementById("account-initial-balance").value = data.initialBalance || "";
+                document.getElementById("account-status").value = data.status || "active";
+                document.getElementById("account-notes").value = data.notes || "";
+            } else {
+                // Set default date for new account
+                document.getElementById("account-open-date").valueAsDate = new Date();
+            }
+            accountModal.style.display = "flex";
+        }
+
+        function openTransactionModal(title, editMode = false, data = null) {
+            transactionForm.reset();
+            document.getElementById("transaction-modal-title").textContent = title;
+            document.getElementById("transaction-id").value = "";
+            
+            // Load account dropdowns
+            loadAccountDropdowns();
+            
+            // Set default date for new transaction
+            if (!editMode) {
+                document.getElementById("transaction-date").valueAsDate = new Date();
+            }
+            
+            if (editMode && data) {
+                document.getElementById("transaction-id").value = data.id;
+                document.getElementById("transaction-type").value = data.type || "deposit";
+                document.getElementById("transaction-date").value = data.date ? data.date.split("T")[0] : "";
+                document.getElementById("transaction-account-id").value = data.BankAccountId || "";
+                document.getElementById("transaction-amount").value = data.amount || "";
+                document.getElementById("transaction-reference").value = data.reference || "";
+                document.getElementById("transaction-description").value = data.description || "";
+                
+                // Handle transfer type
+                if (data.type === "transfer") {
+                    transferToAccountGroup.style.display = "block";
+                    document.getElementById("transaction-to-account-id").value = data.toAccountId || "";
+                } else {
+                    transferToAccountGroup.style.display = "none";
+                }
+            }
+            
+            transactionModal.style.display = "flex";
+        }
+
+        function closeModal(modalElement) {
+            modalElement.style.display = "none";
+        }
+
+        // Setup modal triggers and close buttons
+        addAccountModalBtn.addEventListener("click", () => openAccountModal("إضافة حساب بنكي جديد"));
+        addTransactionModalBtn.addEventListener("click", () => openTransactionModal("إضافة معاملة مالية جديدة"));
+
+        [accountModal, transactionModal].forEach(modal => {
+            modal.querySelectorAll(".close-modal-btn, .cancel-modal-btn").forEach(btn => {
+                btn.addEventListener("click", () => closeModal(modal));
+            });
+            modal.addEventListener("click", (event) => {
+                if (event.target === modal) closeModal(modal);
+            });
+        });
+
+        // --- Transaction Type Change --- 
+        transactionTypeSelect.addEventListener("change", () => {
+            if (transactionTypeSelect.value === "transfer") {
+                transferToAccountGroup.style.display = "block";
+                document.getElementById("transaction-to-account-id").setAttribute("required", "required");
+            } else {
+                transferToAccountGroup.style.display = "none";
+                document.getElementById("transaction-to-account-id").removeAttribute("required");
+            }
+        });
+
+        // --- Load Account Dropdowns --- 
+        function loadAccountDropdowns() {
+            ipcRenderer.send("get-active-bank-accounts");
+        }
+        
+        ipcRenderer.on("active-bank-accounts-data", (event, accounts) => {
+            populateAccountDropdown(transactionAccountIdSelect, accounts);
+            populateAccountDropdown(transactionToAccountIdSelect, accounts);
+            populateAccountDropdown(transactionFilterAccountSelect, accounts, true);
+        });
+
+        function populateAccountDropdown(selectElement, accounts, addOptional = false) {
+            const currentValue = selectElement.value; // Preserve selection
+            selectElement.innerHTML = addOptional ? 
+                `<option value="">-- جميع الحسابات --</option>` : 
+                `<option value="">اختر الحساب...</option>`;
+                
+            if (accounts && accounts.length > 0) {
+                accounts.forEach(account => {
+                    selectElement.innerHTML += `<option value="${account.id}">${account.bankName} - ${account.accountName} (${account.accountNumber})</option>`;
+                });
+            }
+            selectElement.value = currentValue; // Restore selection
+        }
+
+        // --- Load Accounts --- 
+        function loadAccounts(filters = {}) {
+            ipcRenderer.send("get-bank-accounts", filters);
+        }
+
+        ipcRenderer.on("bank-accounts-data", (event, accounts) => {
+            accountsTableBody.innerHTML = "";
+            if (accounts && accounts.length > 0) {
+                accounts.forEach(account => {
+                    const row = document.createElement("tr");
+                    const formattedOpenDate = account.openDate ? new Date(account.openDate).toLocaleDateString("ar-EG") : "-";
+                    let statusClass = "bg-gray-100 text-gray-800";
+                    let statusText = "غير محدد";
+                    if (account.status === "active") { statusClass = "bg-green-100 text-green-800"; statusText = "نشط"; }
+                    else if (account.status === "inactive") { statusClass = "bg-red-100 text-red-800"; statusText = "غير نشط"; }
+
+                    row.innerHTML = `
+                        <td>
+                            <div class="bank-name-container">
+                                <img src="assets/bank-logos/${getBankLogoFilename(account.bankName)}" alt="${account.bankName}" class="bank-logo">
+                                <span>${account.bankName}</span>
+                            </div>
+                        </td>
+                        <td>${account.accountName}</td>
+                        <td>${account.accountNumber}</td>
+                        <td>${getAccountTypeText(account.accountType)}</td>
+                        <td>${parseFloat(account.currentBalance || 0).toFixed(2)} جنيه</td>
+                        <td>${formattedOpenDate}</td>
+                        <td><span class="inline-block px-2 py-1 text-xs font-semibold rounded-full ${statusClass}">${statusText}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-secondary px-2 py-1 mr-1 edit-account-btn" data-id="${account.id}"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-sm btn-danger px-2 py-1 delete-account-btn" data-id="${account.id}"><i class="fas fa-trash"></i></button>
+                        </td>
+                    `;
+                    accountsTableBody.appendChild(row);
+                });
+                addAccountActionListeners();
+            } else {
+                accountsTableBody.innerHTML = `<tr><td colspan="8" class="text-center text-gray-500 py-4">لا توجد حسابات بنكية مسجلة.</td></tr>`;
+            }
+        });
+
+        // --- Load Transactions --- 
+        function loadTransactions(filters = {}) {
+            ipcRenderer.send("get-transactions", filters);
+        }
+
+        ipcRenderer.on("transactions-data", (event, transactions) => {
+            transactionsTableBody.innerHTML = "";
+            if (transactions && transactions.length > 0) {
+                transactions.forEach(transaction => {
+                    const row = document.createElement("tr");
+                    const formattedDate = transaction.date ? new Date(transaction.date).toLocaleDateString("ar-EG") : "-";
+                    let typeClass = "";
+                    let typeText = "";
+                    if (transaction.type === "deposit") { typeClass = "transaction-type-deposit"; typeText = "إيداع"; }
+                    else if (transaction.type === "withdrawal") { typeClass = "transaction-type-withdrawal"; typeText = "سحب"; }
+                    else if (transaction.type === "transfer") { typeClass = "transaction-type-transfer"; typeText = "تحويل"; }
+
+                    row.innerHTML = `
+                        <td>${formattedDate}</td>
+                        <td>${transaction.BankAccount ? `${transaction.BankAccount.bankName} - ${transaction.BankAccount.accountName}` : "-"}</td>
+                        <td><span class="${typeClass}">${typeText}</span></td>
+                        <td>${parseFloat(transaction.amount || 0).toFixed(2)} جنيه</td>
+                        <td>${transaction.description || "-"}</td>
+                        <td>${parseFloat(transaction.balanceAfter || 0).toFixed(2)} جنيه</td>
+                        <td>
+                            <button class="btn btn-sm btn-secondary px-2 py-1 mr-1 edit-transaction-btn" data-id="${transaction.id}"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-sm btn-danger px-2 py-1 delete-transaction-btn" data-id="${transaction.id}"><i class="fas fa-trash"></i></button>
+                        </td>
+                    `;
+                    transactionsTableBody.appendChild(row);
+                });
+                addTransactionActionListeners();
+            } else {
+                transactionsTableBody.innerHTML = `<tr><td colspan="7" class="text-center text-gray-500 py-4">لا توجد معاملات مالية مسجلة.</td></tr>`;
+            }
+        });
+
+        // --- Add/Edit Account --- 
+        accountForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const id = document.getElementById("account-id").value;
+            const data = {
+                bankName: document.getElementById("account-bank-name").value,
+                accountName: document.getElementById("account-name").value,
+                accountNumber: document.getElementById("account-number").value,
+                accountType: document.getElementById("account-type").value,
+                branch: document.getElementById("account-branch").value,
+                openDate: document.getElementById("account-open-date").value || null,
+                initialBalance: parseFloat(document.getElementById("account-initial-balance").value),
+                status: document.getElementById("account-status").value,
+                notes: document.getElementById("account-notes").value
+            };
+
+            // Basic validation
+            if (!data.bankName || !data.accountName || !data.accountNumber || isNaN(data.initialBalance)) {
+                alert("يرجى ملء جميع الحقول الإلزامية والتأكد من صحة الرصيد الافتتاحي.");
+                return;
+            }
+
+            if (id) {
+                ipcRenderer.send("update-bank-account", { id, ...data });
+            } else {
+                ipcRenderer.send("add-bank-account", data);
+            }
+        });
+
+        // --- Add/Edit Transaction --- 
+        transactionForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const id = document.getElementById("transaction-id").value;
+            const type = document.getElementById("transaction-type").value;
+            const data = {
+                type: type,
+                date: document.getElementById("transaction-date").value,
+                BankAccountId: document.getElementById("transaction-account-id").value,
+                amount: parseFloat(document.getElementById("transaction-amount").value),
+                reference: document.getElementById("transaction-reference").value,
+                description: document.getElementById("transaction-description").value
+            };
+
+            // Add toAccountId for transfers
+            if (type === "transfer") {
+                data.toAccountId = document.getElementById("transaction-to-account-id").value;
+                if (!data.toAccountId) {
+                    alert("يرجى اختيار الحساب المستلم للتحويل.");
+                    return;
+                }
+                if (data.BankAccountId === data.toAccountId) {
+                    alert("لا يمكن التحويل إلى نفس الحساب.");
+                    return;
+                }
+            }
+
+            // Basic validation
+            if (!data.date || !data.BankAccountId || isNaN(data.amount) || data.amount <= 0 || !data.description) {
+                alert("يرجى ملء جميع الحقول الإلزامية والتأكد من صحة المبلغ.");
+                return;
+            }
+
+            if (id) {
+                ipcRenderer.send("update-transaction", { id, ...data });
+            } else {
+                ipcRenderer.send("add-transaction", data);
+            }
+        });
+
+        // --- Delete/Edit Actions --- 
+        function addAccountActionListeners() {
+            accountsTableBody.querySelectorAll(".edit-account-btn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    const id = e.currentTarget.getAttribute("data-id");
+                    ipcRenderer.send("get-bank-account-by-id", id);
+                });
+            });
+            accountsTableBody.querySelectorAll(".delete-account-btn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    const id = e.currentTarget.getAttribute("data-id");
+                    if (confirm("هل أنت متأكد من حذف هذا الحساب البنكي؟ سيتم حذف جميع المعاملات المرتبطة به أيضاً.")) {
+                        ipcRenderer.send("delete-bank-account", id);
+                    }
+                });
+            });
+        }
+
+        function addTransactionActionListeners() {
+            transactionsTableBody.querySelectorAll(".edit-transaction-btn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    const id = e.currentTarget.getAttribute("data-id");
+                    ipcRenderer.send("get-transaction-by-id", id);
+                });
+            });
+            transactionsTableBody.querySelectorAll(".delete-transaction-btn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    const id = e.currentTarget.getAttribute("data-id");
+                    if (confirm("هل أنت متأكد من حذف هذه المعاملة المالية؟")) {
+                        ipcRenderer.send("delete-transaction", id);
+                    }
+                });
+            });
+        }
+
+        ipcRenderer.on("bank-account-data-for-edit", (event, data) => {
+            if (data) {
+                openAccountModal("تعديل بيانات الحساب البنكي", true, data);
+            } else {
+                alert("لم يتم العثور على بيانات الحساب البنكي.");
+            }
+        });
+
+        ipcRenderer.on("transaction-data-for-edit", (event, data) => {
+            if (data) {
+                openTransactionModal("تعديل بيانات المعاملة المالية", true, data);
+            } else {
+                alert("لم يتم العثور على بيانات المعاملة المالية.");
+            }
+        });
+
+        // --- Search/Filter --- 
+        accountSearchBtn.addEventListener("click", () => {
+            const filters = {
+                query: document.getElementById("account-search-input").value.trim(),
+                status: document.getElementById("account-filter-status").value
+            };
+            loadAccounts(filters);
+        });
+
+        transactionSearchBtn.addEventListener("click", () => {
+            const filters = {
+                query: document.getElementById("transaction-search-input").value.trim(),
+                type: document.getElementById("transaction-filter-type").value,
+                accountId: document.getElementById("transaction-filter-account").value,
+                dateFrom: document.getElementById("transaction-filter-date-from").value,
+                dateTo: document.getElementById("transaction-filter-date-to").value
+            };
+            loadTransactions(filters);
+        });
+
+        // --- Export --- 
+        document.getElementById("account-export-excel-btn").addEventListener("click", () => {
+            const filters = { /* get current account filters */ };
+            ipcRenderer.send("export-bank-accounts-to-excel", filters);
+        });
+        document.getElementById("account-export-pdf-btn").addEventListener("click", () => {
+            const filters = { /* get current account filters */ };
+            ipcRenderer.send("export-bank-accounts-to-pdf", filters);
+        });
+        document.getElementById("transaction-export-excel-btn").addEventListener("click", () => {
+            const filters = { /* get current transaction filters */ };
+            ipcRenderer.send("export-transactions-to-excel", filters);
+        });
+        document.getElementById("transaction-export-pdf-btn").addEventListener("click", () => {
+            const filters = { /* get current transaction filters */ };
+            ipcRenderer.send("export-transactions-to-pdf", filters);
+        });
+
+        ipcRenderer.on("export-finished", (event, result) => {
+            alert(result.message);
+            if(result.filePath) console.log("File saved to:", result.filePath);
+        });
+        ipcRenderer.on("export-error", (event, error) => {
+            alert(`حدث خطأ أثناء التصدير: ${error}`);
+        });
+
+        // --- Load Summary Data --- 
+        function loadSummaryData() {
+            ipcRenderer.send("get-bank-accounts-summary");
+        }
+
+        ipcRenderer.on("bank-accounts-summary-data", (event, data) => {
+            if (data) {
+                document.getElementById("total-balance").textContent = `${parseFloat(data.totalBalance || 0).toFixed(2)} جنيه`;
+                document.getElementById("total-deposits").textContent = `${parseFloat(data.totalDeposits || 0).toFixed(2)} جنيه`;
+                document.getElementById("total-withdrawals").textContent = `${parseFloat(data.totalWithdrawals || 0).toFixed(2)} جنيه`;
+                document.getElementById("active-accounts").textContent = data.activeAccounts || 0;
+                
+                // Update change percentages
+                document.getElementById("total-balance-change").textContent = `${data.balanceChangePercent || 0}% منذ الشهر الماضي`;
+                document.getElementById("deposits-change").textContent = `${data.depositsChangePercent || 0}% منذ الشهر الماضي`;
+                document.getElementById("withdrawals-change").textContent = `${data.withdrawalsChangePercent || 0}% منذ الشهر الماضي`;
+                
+                // Update change classes
+                document.getElementById("total-balance-change").className = `summary-change ${parseFloat(data.balanceChangePercent || 0) >= 0 ? 'change-up' : 'change-down'}`;
+                document.getElementById("deposits-change").className = `summary-change ${parseFloat(data.depositsChangePercent || 0) >= 0 ? 'change-up' : 'change-down'}`;
+                document.getElementById("withdrawals-change").className = `summary-change ${parseFloat(data.withdrawalsChangePercent || 0) >= 0 ? 'change-down' : 'change-up'}`;
+            }
+        });
+
+        // --- Helper Functions --- 
+        function getBankLogoFilename(bankName) {
+            // Map bank names to logo filenames
+            const bankLogos = {
+                "البنك الأهلي المصري": "nbe.png",
+                "بنك مصر": "banquemisr.png",
+                "بنك القاهرة": "banqueducaire.png",
+                "البنك التجاري الدولي": "cib.png",
+                "بنك الإسكندرية": "alexbank.png",
+                "بنك QNB الأهلي": "qnb.png",
+                "بنك HSBC": "hsbc.png"
+            };
+            
+            return bankLogos[bankName] || "default-bank.png";
+        }
+
+        function getAccountTypeText(type) {
+            const types = {
+                "current": "حساب جاري",
+                "savings": "حساب توفير",
+                "business": "حساب أعمال",
+                "other": "أخرى"
+            };
+            
+            return types[type] || "غير محدد";
+        }
+
+        // --- Generic Operation Handlers --- 
+        ipcRenderer.on("operation-success", (event, message, context) => {
+            console.log("Operation successful:", message, context);
+            if (accountModal.style.display === "flex") closeModal(accountModal);
+            if (transactionModal.style.display === "flex") closeModal(transactionModal);
+
+            // Reload the correct data based on context
+            if (context === "account" || !context) loadAccounts();
+            if (context === "transaction" || !context) loadTransactions();
+            
+            // Always reload summary data
+            loadSummaryData();
+        });
+        
+        ipcRenderer.on("operation-error", (event, error) => {
+            console.error("Operation failed:", error);
+            alert(`حدث خطأ: ${error.message || error}`);
+        });
+
+        // --- Initial Load --- 
+        document.addEventListener("DOMContentLoaded", () => {
+            loadAccounts(); // Load initial accounts data
+            loadSummaryData(); // Load summary data
+            loadAccountDropdowns(); // Load account dropdowns
+            
+            // Initialize transaction chart (placeholder)
+            const chartContainer = document.getElementById("transactions-chart");
+            chartContainer.innerHTML = `<div style="display: flex; justify-content: center; align-items: center; height: 100%; color: #666;">
+                <p>سيتم عرض الرسم البياني للمعاملات هنا</p>
+            </div>`;
+        });
+    </script>
+</body>
+</html>
