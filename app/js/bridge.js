@@ -245,8 +245,52 @@
     return null;
   }
 
+  /* تجهيز الصف قبل الحفظ: توحيد أسماء المفاتيح وحساب قيم الفواتير */
+  function prepareRow(collName, row) {
+    if (!row) return row;
+    ['CustomerId', 'SupplierId', 'EmployeeId', 'VehicleId', 'ChickTypeId', 'BankAccountId', 'ExpenseCategoryId'].forEach(function (k) {
+      if (row[k] !== undefined && row[k] !== null && row[k] !== '') {
+        var lower = k.charAt(0).toLowerCase() + k.slice(1);
+        if (row[lower] === undefined || row[lower] === null || row[lower] === '') row[lower] = row[k];
+      }
+    });
+
+    if (collName === 'salesInvoices' || collName === 'purchaseInvoices') {
+      if (Array.isArray(row.items) && row.items.length) {
+        var total = 0, qty = 0, ct = null;
+        row.items.forEach(function (it) {
+          var q = num(it.quantity);
+          var pr = num(it.price !== undefined ? it.price : it.unitPrice);
+          total += q * pr;
+          qty += q;
+          if (!ct) ct = it.ChickTypeId || it.chickTypeId;
+        });
+        if (row.totalAmount === undefined || row.totalAmount === null || num(row.totalAmount) === 0) row.totalAmount = total;
+        if (!num(row.quantity)) row.quantity = qty;
+        if (!num(row.unitPrice) && qty) row.unitPrice = total / qty;
+        if (!row.chickTypeName && ct) {
+          var t = findById('chickTypes', ct);
+          if (t) row.chickTypeName = t.name;
+        }
+      }
+      if (!row.invoiceNumber) {
+        row.invoiceNumber = (collName === 'salesInvoices' ? 'S-' : 'P-') + (1000 + coll(collName).length + 1);
+      }
+      if (row.amountPaid === undefined || row.amountPaid === null) row.amountPaid = num(row.paidAmount);
+      row.paidAmount = num(row.amountPaid);
+      if (!row.dueDate) row.dueDate = row.date;
+    }
+
+    if (collName === 'expenses' && row.ExpenseCategoryId && !row.expenseCategoryId) row.expenseCategoryId = row.ExpenseCategoryId;
+    if (collName === 'distributions') {
+      if (!row.unitPrice && row.price) row.unitPrice = row.price;
+      if (!row.status) row.status = 'completed';
+    }
+    return row;
+  }
+
   function insertRow(collName, data) {
-    var row = normalizeRow(collName, data, null);
+    var row = normalizeRow(collName, prepareRow(collName, Object.assign({}, data)), null);
     coll(collName).push(row);
     afterChange(collName, row, 'add');
     persistNow();
@@ -256,7 +300,7 @@
   function updateRow(collName, id, data) {
     var existing = findById(collName, id);
     if (!existing) return null;
-    var row = normalizeRow(collName, data, existing);
+    var row = normalizeRow(collName, prepareRow(collName, Object.assign({}, existing, data)), existing);
     row.id = existing.id;
     var idx = coll(collName).indexOf(existing);
     coll(collName)[idx] = row;
@@ -511,6 +555,12 @@
   /* يفكك القناة إلى فعل + مجموعة، مثل getCustomers / get-customers / customer:getAll */
   function parseChannel(channel) {
     var ch = String(channel || '');
+    var exp = /^export[\-_](.+?)[\-_]to[\-_](excel|pdf|csv)$/i.exec(ch);
+    if (exp) {
+      var c = collFor(exp[1]);
+      if (c) return { verb: 'export', coll: c, format: exp[2].toLowerCase() };
+      return { verb: 'unknown', coll: null };
+    }
     var ns = null, op = ch;
     if (ch.indexOf(':') > -1) {
       var parts = ch.split(':');
@@ -754,6 +804,18 @@
     return s;
   }
 
+  function toast(message) {
+    try {
+      var el = document.createElement('div');
+      el.textContent = message;
+      el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;' +
+        'padding:12px 20px;border-radius:8px;font-family:Cairo,Arial,sans-serif;font-size:14px;z-index:99999;' +
+        'box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:80%;text-align:center';
+      document.body.appendChild(el);
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 4000);
+    } catch (e) {}
+  }
+
   function downloadFile(filename, content, mime) {
     try {
       var blob = new Blob(['\ufeff' + content], { type: mime || 'text/csv;charset=utf-8' });
@@ -764,6 +826,7 @@
       document.body.appendChild(a);
       a.click();
       setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
+      if (!listeners['export-finished']) toast('تم تصدير الملف: ' + filename);
       return true;
     } catch (e) {
       console.error('download failed', e);
@@ -1204,8 +1267,8 @@
     var p = parseChannel(channel);
 
     if (p.verb === 'export') {
-      var fmt = /pdf/i.test(channel) ? 'pdf' : 'excel';
-      return exportCollection(p.coll, fmt);
+      var fmt = p.format || (/pdf/i.test(channel) ? 'pdf' : 'excel');
+      return exportCollection(p.coll, fmt === 'pdf' ? 'pdf' : 'excel');
     }
     if (p.verb === 'stats' && p.coll === 'distributions') {
       return { success: true, stats: distributionStats(typeof args[0] === 'string' ? args[0] : 'day') };

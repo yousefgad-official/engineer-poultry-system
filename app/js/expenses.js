@@ -834,7 +834,7 @@ document.addEventListener("DOMContentLoaded", () => {
     exportExcelBtn.addEventListener("click", async () => {
         try {
             // هذه الوظيفة ستتم إضافتها لاحقاً
-            alert("سيتم تفعيل هذه الخاصية قريباً");
+            ipcRenderer.send("export-expenses-to-excel");
         } catch (error) {
             console.error("خطأ في تصدير البيانات إلى Excel:", error);
             alert("حدث خطأ أثناء تصدير البيانات");
@@ -844,7 +844,7 @@ document.addEventListener("DOMContentLoaded", () => {
     exportPdfBtn.addEventListener("click", async () => {
         try {
             // هذه الوظيفة ستتم إضافتها لاحقاً
-            alert("سيتم تفعيل هذه الخاصية قريباً");
+            ipcRenderer.send("export-expenses-to-excel");
         } catch (error) {
             console.error("خطأ في تصدير البيانات إلى PDF:", error);
             alert("حدث خطأ أثناء تصدير البيانات");

@@ -705,7 +705,7 @@ document.addEventListener("DOMContentLoaded", () => {
     accountExportExcelBtn.addEventListener("click", async () => {
         try {
             // هذه الوظيفة ستتم إضافتها لاحقاً
-            alert("سيتم تفعيل هذه الخاصية قريباً");
+            ipcRenderer.send("export-bank-accounts-to-excel");
         } catch (error) {
             console.error("خطأ في تصدير البيانات إلى Excel:", error);
             alert("حدث خطأ أثناء تصدير البيانات");
@@ -715,7 +715,7 @@ document.addEventListener("DOMContentLoaded", () => {
     accountExportPdfBtn.addEventListener("click", async () => {
         try {
             // هذه الوظيفة ستتم إضافتها لاحقاً
-            alert("سيتم تفعيل هذه الخاصية قريباً");
+            ipcRenderer.send("export-bank-accounts-to-excel");
         } catch (error) {
             console.error("خطأ في تصدير البيانات إلى PDF:", error);
             alert("حدث خطأ أثناء تصدير البيانات");
@@ -725,7 +725,7 @@ document.addEventListener("DOMContentLoaded", () => {
     transactionExportExcelBtn.addEventListener("click", async () => {
         try {
             // هذه الوظيفة ستتم إضافتها لاحقاً
-            alert("سيتم تفعيل هذه الخاصية قريباً");
+            ipcRenderer.send("export-transactions-to-excel");
         } catch (error) {
             console.error("خطأ في تصدير البيانات إلى Excel:", error);
             alert("حدث خطأ أثناء تصدير البيانات");
@@ -735,7 +735,7 @@ document.addEventListener("DOMContentLoaded", () => {
     transactionExportPdfBtn.addEventListener("click", async () => {
         try {
             // هذه الوظيفة ستتم إضافتها لاحقاً
-            alert("سيتم تفعيل هذه الخاصية قريباً");
+            ipcRenderer.send("export-transactions-to-excel");
         } catch (error) {
             console.error("خطأ في تصدير البيانات إلى PDF:", error);
             alert("حدث خطأ أثناء تصدير البيانات");

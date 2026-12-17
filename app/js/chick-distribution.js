@@ -432,11 +432,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 const distributionId = button.getAttribute("data-id");
                 try {
                     const result = await ipcRenderer.invoke("getDistribution", distributionId);
-                    if (result.success) {
-                        // عرض تفاصيل الفاتورة (يمكن استخدام نافذة منبثقة للعرض فقط)
-                        alert("سيتم تفعيل هذه الخاصية قريباً");
+                    if (result.success && result.distribution) {
+                        const d = result.distribution;
+                        alert(`تفاصيل التوزيع\nالعميل: ${d.customerName || '-'}\nنوع الكتكوت: ${d.chickTypeName || '-'}\nالكمية: ${d.quantity}\nسعر الوحدة: ${d.unitPrice}\nالإجمالي: ${d.totalPrice}`);
                     } else {
-                        alert(result.message || "حدث خطأ أثناء جلب بيانات الفاتورة");
+                        alert(result.message || "لم يتم العثور على بيانات التوزيع.");
                     }
                 } catch (error) {
                     console.error("خطأ في جلب بيانات الفاتورة:", error);
@@ -601,7 +601,7 @@ document.addEventListener("DOMContentLoaded", () => {
     exportExcelBtn.addEventListener("click", async () => {
         try {
             // هذه الوظيفة ستتم إضافتها لاحقاً
-            alert("سيتم تفعيل هذه الخاصية قريباً");
+            ipcRenderer.send("export-distributions-to-excel");
         } catch (error) {
             console.error("خطأ في تصدير البيانات إلى Excel:", error);
             alert("حدث خطأ أثناء تصدير البيانات");
@@ -611,7 +611,7 @@ document.addEventListener("DOMContentLoaded", () => {
     exportPdfBtn.addEventListener("click", async () => {
         try {
             // هذه الوظيفة ستتم إضافتها لاحقاً
-            alert("سيتم تفعيل هذه الخاصية قريباً");
+            ipcRenderer.send("export-distributions-to-pdf");
         } catch (error) {
             console.error("خطأ في تصدير البيانات إلى PDF:", error);
             alert("حدث خطأ أثناء تصدير البيانات");
