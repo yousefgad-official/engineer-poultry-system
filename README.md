@@ -29,7 +29,9 @@ app/                 التطبيق نفسه (HTML + CSS + JavaScript) ويعم�
   styles/            التنسيقات
   vendor/            Chart.js و Font Awesome محليين (بدون إنترنت)
   assets/            الشعار والصور
-electron/main.js     غلاف سطح المكتب (Electron) لبناء نسخة ويندوز
+windows-shell/       غلاف ويندوز (WebView2) - ملف exe صغير لا يحتاج تثبيت .NET
+  Program.cs         نافذة التطبيق + وضع الاختبار الذاتي
+  installer.iss      ملف إنشاء setup.exe
 capacitor.config.json إعدادات نسخة أندرويد (Capacitor)
 .github/workflows/build.yml  بناء setup.exe و APK تلقائياً
 docs/                مستندات التصميم والتقارير
@@ -44,16 +46,27 @@ npx serve app
 ```
 
 بيانات الدخول الافتراضية: المستخدم `admin` وكلمة المرور `admin123`
-(يمكن تغييرها من شاشة الإعدادات ← إدارة المستخدمين).
+لتغيير كلمة المرور: الإعدادات ← إدارة المستخدمين ← زر تعديل بجوار المستخدم ← كتابة كلمة المرور الجديدة ← حفظ.
 
 ## بناء نسخة ويندوز (setup.exe)
 
-```bash
-npm install
-npm run dist
+نسخة ويندوز تستخدم مكوّن WebView2 الموجود أصلاً في ويندوز 10/11، لذلك حجم الملف صغير
+(بضعة ميجابايت) ولا تحتاج تثبيت .NET.
+
+```powershell
+dotnet build windows-shell/EngineerPoultrySystem.csproj -c Release
+Copy-Item -Recurse -Force app windows-shell/bin/Release/net48/app
+& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" windows-shell\installer.iss
 ```
 
-الملف الناتج: `dist/EngineerPoultrySystem-Setup-1.0.0.exe`
+الملف الناتج: `dist-webview/EngineerPoultrySystem-Setup-1.0.0.exe`
+
+اختبار ذاتي (يفتح التطبيق، يحفظ سجلاً، ويتأكد من بقائه بعد إعادة التشغيل):
+
+```powershell
+windows-shell\bin\Release\net48\EngineerPoultrySystem.exe --selftest --out selftest.txt
+windows-shell\bin\Release\net48\EngineerPoultrySystem.exe --verify  --out verify.txt
+```
 
 ## بناء نسخة أندرويد (APK)
 

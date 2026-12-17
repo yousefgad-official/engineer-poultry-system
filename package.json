@@ -1,52 +1,13 @@
 {
   "name": "engineer-poultry-system",
   "version": "1.0.0",
-  "description": "نظام إدارة شركة إنتاج وتوزيع الدواجن - يعمل بدون إنترنت",
-  "main": "electron/main.js",
+  "description": "نظام إدارة شركة إنتاج وتوزيع الدواجن - يعمل بدون إنترنت (ويندوز + أندرويد)",
   "author": "يوسف جاد",
   "license": "UNLICENSED",
   "private": true,
   "scripts": {
-    "start": "electron .",
-    "dist": "electron-builder --win nsis --publish never",
-    "dist:dir": "electron-builder --win --dir"
-  },
-  "devDependencies": {
-    "electron": "^28.3.3",
-    "electron-builder": "^24.13.3"
-  },
-  "build": {
-    "appId": "com.engineer.poultry",
-    "productName": "EngineerPoultrySystem",
-    "copyright": "© 2026 يوسف جاد",
-    "directories": {
-      "output": "dist",
-      "buildResources": "build"
-    },
-    "files": [
-      "electron/**/*",
-      "app/**/*",
-      "package.json"
-    ],
-    "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "icon": "build/icon.ico"
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "المهندس للإنتاج الداجني",
-      "artifactName": "EngineerPoultrySystem-Setup-${version}.exe"
-    }
+    "start": "npx --yes serve app",
+    "android:add": "npx cap add android",
+    "android:sync": "npx cap sync android"
   }
 }

@@ -12,56 +12,139 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+
+      - uses: actions/setup-dotnet@v4
         with:
-          node-version: '20'
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-      - name: Build NSIS installer
-        run: npx electron-builder --win nsis --publish never
-      - name: List output
-        run: dir dist
-        shell: cmd
+          dotnet-version: '8.0.x'
+
+      - name: Build WebView2 shell
+        run: dotnet build windows-shell/EngineerPoultrySystem.csproj -c Release
+
+      - name: Stage app files next to the executable
+        run: |
+          Copy-Item -Recurse -Force app "windows-shell/bin/Release/net48/app"
+
+      - name: Self test - launch the app and save a record
+        run: |
+          $exe = "windows-shell\bin\Release\net48\EngineerPoultrySystem.exe"
+          $out = "$pwd\selftest.txt"
+          $p = Start-Process -FilePath $exe -ArgumentList "--selftest","--out",$out -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "selftest timeout" }
+          Get-Content $out
+          if ($p.ExitCode -ne 0) { throw "selftest failed with exit code $($p.ExitCode)" }
+
+      - name: Restart test - record must survive a restart
+        run: |
+          $exe = "windows-shell\bin\Release\net48\EngineerPoultrySystem.exe"
+          $out = "$pwd\verify.txt"
+          $p = Start-Process -FilePath $exe -ArgumentList "--verify","--out",$out -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "verify timeout" }
+          Get-Content $out
+          if ($p.ExitCode -ne 0) { throw "persistence check failed with exit code $($p.ExitCode)" }
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Build installer
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" windows-shell\installer.iss
+          Get-ChildItem dist-webview
+
       - uses: actions/upload-artifact@v4
         with:
           name: EngineerPoultrySystem-Windows-Setup
-          path: dist/*.exe
+          path: dist-webview/*.exe
           if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-test-logs
+          path: |
+            selftest.txt
+            verify.txt
+          if-no-files-found: ignore
 
   android:
     name: Android APK
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
+
       - name: Install dependencies
         run: |
           npm install --no-audit --no-fund
           npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+
       - name: Add Android platform
         run: |
           npx cap add android
           npx cap sync android
+
       - name: Set Arabic app name
         run: node scripts/patch-android.js
+
       - name: Build debug APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
+
       - name: Collect APK
         run: |
           mkdir -p out
           cp android/app/build/outputs/apk/debug/app-debug.apk out/EngineerPoultrySystem.apk
           ls -la out
+
       - uses: actions/upload-artifact@v4
         with:
           name: EngineerPoultrySystem-Android-APK
           path: out/EngineerPoultrySystem.apk
           if-no-files-found: error
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Smoke test on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb install -r out/EngineerPoultrySystem.apk
+            adb shell am start -n com.engineer.poultry/.MainActivity
+            sleep 20
+            adb exec-out screencap -p > android-login.png
+            adb shell dumpsys window | grep -i mCurrentFocus || true
+            adb shell input tap 540 700
+            sleep 1
+            adb shell input text "admin"
+            adb shell input keyevent 61
+            adb shell input text "admin123"
+            adb shell input keyevent 66
+            sleep 8
+            adb exec-out screencap -p > android-after-login.png
+            adb shell dumpsys window | grep -i mCurrentFocus || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-emulator-screenshots
+          path: |
+            android-login.png
+            android-after-login.png
+          if-no-files-found: ignore
