@@ -703,5 +703,95 @@
         });
 
     </script>
+
+    <script>
+    /* تحميل الموردين وسجل التقييمات ومعايير التقييم من البيانات المحلية */
+    (function () {
+        function esc(v) {
+            return String(v === undefined || v === null ? '' : v)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function fmtDate(d) {
+            if (!d) return '-';
+            try { return new Date(d).toLocaleDateString('ar-EG'); } catch (e) { return String(d); }
+        }
+        function ratingLabel(avg) {
+            if (avg >= 4.5) return ['ممتاز', 'rating-excellent'];
+            if (avg >= 3.5) return ['جيد', 'rating-good'];
+            if (avg >= 2.5) return ['متوسط', 'rating-average'];
+            if (avg >= 1.5) return ['ضعيف', 'rating-poor'];
+            return ['ضعيف جداً', 'rating-very-poor'];
+        }
+
+        window.loadSuppliers = async function () {
+            var sel = document.getElementById('supplier-select');
+            if (!sel) return;
+            var res = await ipcRenderer.invoke('getSuppliers');
+            var list = (res && (res.suppliers || res.data)) || [];
+            var current = sel.value;
+            sel.innerHTML = '<option value="">اختر المورد...</option>' +
+                list.filter(function (s) { return s.active !== false; })
+                    .map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>'; }).join('');
+            sel.value = current;
+
+            var filter = document.getElementById('history-supplier-filter');
+            if (filter) {
+                var cur = filter.value;
+                filter.innerHTML = '<option value="all">جميع الموردين</option>' +
+                    list.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>'; }).join('');
+                filter.value = cur || 'all';
+            }
+        };
+
+        window.loadEvaluationHistory = async function () {
+            var box = document.getElementById('evaluation-history-list');
+            if (!box) return;
+            var res = await ipcRenderer.invoke('getSupplierEvaluations');
+            var list = (res && (res.evaluations || res.data)) || [];
+            var supRes = await ipcRenderer.invoke('getSuppliers');
+            var suppliers = (supRes && (supRes.suppliers || supRes.data)) || [];
+            var filterSel = document.getElementById('history-supplier-filter');
+            var filterVal = filterSel ? filterSel.value : 'all';
+
+            if (filterVal && filterVal !== 'all') {
+                list = list.filter(function (e) { return String(e.supplierId) === String(filterVal); });
+            }
+
+            if (!list.length) {
+                box.innerHTML = '<div class="text-center text-gray-500 py-6">لا توجد تقييمات مسجلة حتى الآن.</div>';
+                return;
+            }
+            box.innerHTML = list.slice().reverse().map(function (e) {
+                var sup = suppliers.filter(function (s) { return String(s.id) === String(e.supplierId); })[0];
+                var vals = [e.qualityRating, e.deliveryRating, e.priceRating, e.communicationRating].map(Number).filter(function (n) { return n > 0; });
+                var avg = vals.length ? vals.reduce(function (a, b) { return a + b; }, 0) / vals.length : 0;
+                var lab = ratingLabel(avg);
+                return '<div class="history-item">' +
+                    '<div class="history-header"><div class="font-semibold">' + esc(sup ? sup.name : ('مورد #' + e.supplierId)) + '</div>' +
+                    '<div class="history-date">' + fmtDate(e.evaluationDate || e.date) + '</div></div>' +
+                    '<div class="history-rating">التقييم العام: <span class="' + lab[1] + '">' + lab[0] + ' (' + avg.toFixed(1) + ' / 5)</span></div>' +
+                    '<div class="history-details"><div class="history-criteria">' +
+                    '<span class="history-criterion">الجودة: ' + esc(e.qualityRating || '-') + '</span>' +
+                    '<span class="history-criterion">التسليم: ' + esc(e.deliveryRating || '-') + '</span>' +
+                    '<span class="history-criterion">السعر: ' + esc(e.priceRating || '-') + '</span>' +
+                    '<span class="history-criterion">التواصل: ' + esc(e.communicationRating || '-') + '</span>' +
+                    '</div>' + (e.comment ? '<div class="history-comment"><strong>ملاحظات:</strong> ' + esc(e.comment) + '</div>' : '') +
+                    '</div></div>';
+            }).join('');
+        };
+
+        window.loadEvaluationCriteria = async function () {
+            var res = await ipcRenderer.invoke('getEvaluationCriteria');
+            var list = (res && (res.criteria || res.data)) || [];
+            if (!list.length) return;
+            var map = { quality: 'weight-quality', delivery: 'weight-delivery', price: 'weight-price', communication: 'weight-communication' };
+            list.forEach(function (c) {
+                var id = map[c.key || c.name];
+                var el = id ? document.getElementById(id) : null;
+                if (el && c.weight !== undefined) el.value = c.weight;
+            });
+        };
+    })();
+    </script>
 </body>
 </html>

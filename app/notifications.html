@@ -815,5 +815,86 @@
             }
         });
     </script>
+
+    <script>
+    /* تحميل الإشعارات من البيانات المحلية وعرضها */
+    (function () {
+        function esc(v) {
+            return String(v === undefined || v === null ? '' : v)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        var ICONS = {
+            inventory: ['fa-box', 'notification-type-inventory'],
+            invoice: ['fa-file-invoice-dollar', 'notification-type-invoice'],
+            payment: ['fa-file-invoice-dollar', 'notification-type-invoice'],
+            vehicle: ['fa-car', 'notification-type-vehicle'],
+            complaint: ['fa-exclamation-circle', 'notification-type-complaint'],
+            warning: ['fa-exclamation-triangle', 'notification-type-inventory'],
+            info: ['fa-info-circle', 'notification-type-inventory']
+        };
+
+        window.loadNotifications = async function () {
+            var box = document.querySelector('.notification-list');
+            if (!box) return;
+            var res = await ipcRenderer.invoke('getNotifications');
+            var list = (res && (res.notifications || res.data)) || [];
+            if (!list.length) {
+                box.innerHTML = '<div class="text-center text-gray-500 py-6">لا توجد إشعارات.</div>';
+                window.updateUnreadCounter(0);
+                return;
+            }
+            list.sort(function (a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); });
+            box.innerHTML = list.map(function (n) {
+                var ic = ICONS[n.type] || ICONS.info;
+                var unread = !n.read;
+                var date = n.createdAt || n.date || '';
+                try { date = new Date(date).toLocaleString('ar-EG'); } catch (e) {}
+                return '<div class="notification-card' + (unread ? ' unread' : '') + '" data-type="' + esc(n.type || 'info') + '" data-id="' + esc(n.id) + '">' +
+                    '<div class="notification-type-icon ' + ic[1] + '"><i class="fas ' + ic[0] + '"></i></div>' +
+                    '<div class="notification-header"><div class="notification-title">' + esc(n.title || 'إشعار') + '</div>' +
+                    '<div class="notification-date">' + esc(date) + '</div></div>' +
+                    '<div class="notification-message">' + esc(n.message || '') + '</div>' +
+                    '<div class="notification-actions">' +
+                    (unread ? '<button class="btn btn-sm btn-primary mark-read-btn" data-id="' + esc(n.id) + '"><i class="fas fa-check"></i><span>تحديد كمقروء</span></button>' : '') +
+                    '<button class="btn btn-sm btn-danger delete-btn" data-id="' + esc(n.id) + '"><i class="fas fa-trash"></i><span>حذف</span></button>' +
+                    '</div></div>';
+            }).join('');
+            bindActions();
+            if (window.updateUnreadCounter) window.updateUnreadCounter();
+        };
+
+        function bindActions() {
+            document.querySelectorAll('.notification-card .mark-read-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    ipcRenderer.send('mark-notification-read', btn.getAttribute('data-id'));
+                });
+            });
+            document.querySelectorAll('.notification-card .delete-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    if (!confirm('حذف هذا الإشعار؟')) return;
+                    ipcRenderer.send('delete-notification', btn.getAttribute('data-id'));
+                });
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.notification-filter').forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    document.querySelectorAll('.notification-filter').forEach(function (t) { t.classList.remove('active'); });
+                    tab.classList.add('active');
+                    var type = tab.getAttribute('data-filter');
+                    document.querySelectorAll('.notification-card').forEach(function (card) {
+                        card.style.display = (type === 'all' || card.getAttribute('data-type') === type) ? 'block' : 'none';
+                    });
+                });
+            });
+            window.loadNotifications();
+        });
+
+        ['notification-marked-read', 'notification-deleted', 'all-notifications-marked-read', 'all-read-notifications-deleted'].forEach(function (ch) {
+            ipcRenderer.on(ch, function () { window.loadNotifications(); });
+        });
+    })();
+    </script>
 </body>
 </html>
