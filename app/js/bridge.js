@@ -1006,7 +1006,8 @@
 
   function argsObj(args) {
     // يقبل كائن أو معاملات متعددة
-    if (!args.length) return {};
+    if (args && !Array.isArray(args)) return args;
+    if (!args || !args.length) return {};
     if (args.length === 1) {
       var a = args[0];
       if (a === null || a === undefined) return {};
@@ -1017,6 +1018,12 @@
   }
 
   function idOf(args) {
+    if (args && !Array.isArray(args)) {
+      var o = args;
+      if (o === null || o === undefined) return null;
+      if (typeof o !== 'object') return o;
+      return o.id !== undefined ? o.id : (o.data ? o.data.id : null);
+    }
     var a = args[0];
     if (a === null || a === undefined) return null;
     if (typeof a === 'object') return a.id !== undefined ? a.id : (a.data ? a.data.id : null);
@@ -1024,6 +1031,14 @@
   }
 
   function dataOf(args) {
+    if (args && !Array.isArray(args)) {
+      var o = args;
+      if (o && typeof o === 'object') {
+        if (o.data && typeof o.data === 'object' && !Array.isArray(o.data)) return o.data;
+        return o;
+      }
+      return {};
+    }
     if (args.length > 1 && typeof args[1] === 'object') return args[1];
     var a = args[0];
     if (a && typeof a === 'object') {
