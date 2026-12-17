@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
+    <script src="./js/metrics.js"></script>
     <script src="./js/bridge.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -76,6 +77,54 @@
             errorMessage.textContent = message || "فشل تسجيل الدخول. يرجى التحقق من اسم المستخدم وكلمة المرور.";
             errorMessage.style.display = "block";
         });
+    </script>
+
+    <div id="setup-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;align-items:center;justify-content:center;">
+        <div class="card" style="max-width:420px;width:92%;padding:24px;direction:rtl;">
+            <h2 class="text-center font-bold mb-4" style="font-size:18px;">إعداد أول تشغيل</h2>
+            <p class="text-sm text-gray-600 mb-4">هذا أول تشغيل للنظام. اختر كلمة مرور لحساب المدير (admin). لن تظهر هذه الشاشة مرة أخرى.</p>
+            <div class="form-group">
+                <label class="form-label" for="setup-password">كلمة المرور الجديدة</label>
+                <input type="password" id="setup-password" class="form-control" autocomplete="new-password">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="setup-confirm">تأكيد كلمة المرور</label>
+                <input type="password" id="setup-confirm" class="form-control" autocomplete="new-password">
+            </div>
+            <div id="setup-error" class="alert alert-danger" style="display:none;"></div>
+            <button id="setup-save" class="btn btn-primary w-full mt-3">حفظ كلمة المرور والدخول</button>
+        </div>
+    </div>
+    <script>
+    (function () {
+        var modal = document.getElementById('setup-modal');
+        var err = document.getElementById('setup-error');
+        var loginForm = document.getElementById('login-form');
+
+        function showError(msg) { err.textContent = msg; err.style.display = 'block'; }
+
+        ipcRenderer.invoke('needs-setup').then(function (res) {
+            if (res && res.needsSetup) {
+                modal.style.display = 'flex';
+                if (loginForm) loginForm.style.display = 'none';
+                document.getElementById('setup-password').focus();
+            }
+        });
+
+        document.getElementById('setup-save').addEventListener('click', async function () {
+            var pw = document.getElementById('setup-password').value;
+            var confirmPw = document.getElementById('setup-confirm').value;
+            if (pw.length < 6) { showError('كلمة المرور يجب أن تكون 6 أحرف على الأقل'); return; }
+            if (pw !== confirmPw) { showError('كلمتا المرور غير متطابقتين'); return; }
+            var res = await ipcRenderer.invoke('set-initial-password', { username: 'admin', password: pw });
+            if (!res.success) { showError(res.message || 'تعذّر حفظ كلمة المرور'); return; }
+            var login = await ipcRenderer.invoke('login', { username: 'admin', password: pw });
+            if (!login.success) { showError(login.message || 'تعذّر تسجيل الدخول'); return; }
+            sessionStorage.setItem('currentUser', JSON.stringify(login.user));
+            localStorage.setItem('currentUser', JSON.stringify(login.user));
+            window.location.href = 'dashboard.html';
+        });
+    })();
     </script>
 </body>
 </html>

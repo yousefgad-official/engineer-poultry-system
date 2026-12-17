@@ -1,5 +1,7 @@
 node_modules/
 dist/
+dist-webview/
 android/
+tests/artifacts/
 *.log
 .DS_Store

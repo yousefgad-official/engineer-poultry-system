@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
+    <script src="./js/metrics.js"></script>
     <script src="./js/bridge.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -334,95 +335,7 @@
                             
                             <!-- Complaints List -->
                             <div id="complaints-list">
-                                <div class="complaint-card">
-                                    <div class="complaint-header">
-                                        <div class="complaint-title">مشكلة في توصيل الكتاكيت</div>
-                                        <div class="flex gap-2">
-                                            <span class="status-badge status-in-progress">قيد المعالجة</span>
-                                            <span class="priority-badge priority-high">أولوية عالية</span>
-                                        </div>
-                                    </div>
-                                    <div class="complaint-meta">
-                                        <div>العميل: أحمد محمد</div>
-                                        <div>تاريخ الإبلاغ: 15/05/2025</div>
-                                    </div>
-                                    <div class="complaint-description">
-                                        تأخر توصيل الكتاكيت عن الموعد المحدد بيومين مما تسبب في خسائر مادية.
-                                    </div>
-                                    <div class="complaint-footer">
-                                        <div>المسؤول: محمد علي</div>
-                                        <div class="complaint-actions">
-                                            <button class="btn btn-sm btn-secondary view-complaint" data-id="1">
-                                                <i class="fas fa-eye"></i>
-                                                <span>عرض</span>
-                                            </button>
-                                            <button class="btn btn-sm btn-primary edit-complaint" data-id="1">
-                                                <i class="fas fa-edit"></i>
-                                                <span>تعديل</span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                <div class="complaint-card">
-                                    <div class="complaint-header">
-                                        <div class="complaint-title">جودة الكتاكيت غير مناسبة</div>
-                                        <div class="flex gap-2">
-                                            <span class="status-badge status-new">جديدة</span>
-                                            <span class="priority-badge priority-medium">أولوية متوسطة</span>
-                                        </div>
-                                    </div>
-                                    <div class="complaint-meta">
-                                        <div>العميل: محمود أحمد</div>
-                                        <div>تاريخ الإبلاغ: 18/05/2025</div>
-                                    </div>
-                                    <div class="complaint-description">
-                                        الكتاكيت المستلمة ضعيفة وبعضها نافق، وهذا يختلف عن الجودة المتفق عليها.
-                                    </div>
-                                    <div class="complaint-footer">
-                                        <div>المسؤول: غير محدد</div>
-                                        <div class="complaint-actions">
-                                            <button class="btn btn-sm btn-secondary view-complaint" data-id="2">
-                                                <i class="fas fa-eye"></i>
-                                                <span>عرض</span>
-                                            </button>
-                                            <button class="btn btn-sm btn-primary edit-complaint" data-id="2">
-                                                <i class="fas fa-edit"></i>
-                                                <span>تعديل</span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                <div class="complaint-card">
-                                    <div class="complaint-header">
-                                        <div class="complaint-title">خطأ في الفاتورة</div>
-                                        <div class="flex gap-2">
-                                            <span class="status-badge status-resolved">تم الحل</span>
-                                            <span class="priority-badge priority-low">أولوية منخفضة</span>
-                                        </div>
-                                    </div>
-                                    <div class="complaint-meta">
-                                        <div>العميل: علي حسن</div>
-                                        <div>تاريخ الإبلاغ: 10/05/2025</div>
-                                    </div>
-                                    <div class="complaint-description">
-                                        هناك خطأ في حساب الكميات في الفاتورة رقم 1234.
-                                    </div>
-                                    <div class="complaint-footer">
-                                        <div>المسؤول: سارة أحمد</div>
-                                        <div class="complaint-actions">
-                                            <button class="btn btn-sm btn-secondary view-complaint" data-id="3">
-                                                <i class="fas fa-eye"></i>
-                                                <span>عرض</span>
-                                            </button>
-                                            <button class="btn btn-sm btn-primary edit-complaint" data-id="3">
-                                                <i class="fas fa-edit"></i>
-                                                <span>تعديل</span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
+                                <div class="text-center text-gray-500 py-6">جاري تحميل الشكاوى...</div>
                             </div>
                         </div>
                     </div>
@@ -457,63 +370,7 @@
                             
                             <!-- Suggestions List -->
                             <div id="suggestions-list">
-                                <div class="complaint-card">
-                                    <div class="complaint-header">
-                                        <div class="complaint-title">إضافة خدمة توصيل للمناطق البعيدة</div>
-                                        <div class="flex gap-2">
-                                            <span class="status-badge status-in-progress">قيد المراجعة</span>
-                                        </div>
-                                    </div>
-                                    <div class="complaint-meta">
-                                        <div>المقترح من: محمد علي</div>
-                                        <div>تاريخ الاقتراح: 12/05/2025</div>
-                                    </div>
-                                    <div class="complaint-description">
-                                        إضافة خدمة توصيل للمناطق البعيدة بتكلفة إضافية لزيادة قاعدة العملاء.
-                                    </div>
-                                    <div class="complaint-footer">
-                                        <div>المسؤول: أحمد محمد</div>
-                                        <div class="complaint-actions">
-                                            <button class="btn btn-sm btn-secondary view-suggestion" data-id="1">
-                                                <i class="fas fa-eye"></i>
-                                                <span>عرض</span>
-                                            </button>
-                                            <button class="btn btn-sm btn-primary edit-suggestion" data-id="1">
-                                                <i class="fas fa-edit"></i>
-                                                <span>تعديل</span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                <div class="complaint-card">
-                                    <div class="complaint-header">
-                                        <div class="complaint-title">تطبيق نظام مكافآت للعملاء المنتظمين</div>
-                                        <div class="flex gap-2">
-                                            <span class="status-badge status-resolved">تمت الموافقة</span>
-                                        </div>
-                                    </div>
-                                    <div class="complaint-meta">
-                                        <div>المقترح من: سارة أحمد</div>
-                                        <div>تاريخ الاقتراح: 05/05/2025</div>
-                                    </div>
-                                    <div class="complaint-description">
-                                        تطبيق نظام مكافآت للعملاء المنتظمين يتضمن خصومات على الطلبات المستقبلية.
-                                    </div>
-                                    <div class="complaint-footer">
-                                        <div>المسؤول: أحمد محمد</div>
-                                        <div class="complaint-actions">
-                                            <button class="btn btn-sm btn-secondary view-suggestion" data-id="2">
-                                                <i class="fas fa-eye"></i>
-                                                <span>عرض</span>
-                                            </button>
-                                            <button class="btn btn-sm btn-primary edit-suggestion" data-id="2">
-                                                <i class="fas fa-edit"></i>
-                                                <span>تعديل</span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
+                                <div class="text-center text-gray-500 py-6">جاري تحميل المقترحات...</div>
                             </div>
                         </div>
                     </div>
@@ -1177,20 +1034,8 @@
         }
 
         // --- Load Data --- 
-        function loadComplaints() {
-            // In a real implementation, you would fetch the data from the server
-            console.log("Loading complaints...");
-        }
         
-        function loadSuggestions() {
-            // In a real implementation, you would fetch the data from the server
-            console.log("Loading suggestions...");
-        }
         
-        function loadStatistics() {
-            // In a real implementation, you would fetch the data from the server
-            console.log("Loading statistics...");
-        }
 
         // --- Initial Load --- 
         document.addEventListener("DOMContentLoaded", () => {

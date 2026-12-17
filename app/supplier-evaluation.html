@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
+    <script src="./js/metrics.js"></script>
     <script src="./js/bridge.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -396,68 +397,7 @@
                             
                             <!-- Evaluation History List -->
                             <div id="evaluation-history-list">
-                                <div class="history-item">
-                                    <div class="history-header">
-                                        <div class="font-semibold">مورد 1 (أحمد حسن)</div>
-                                        <div class="history-date">15/05/2025</div>
-                                    </div>
-                                    <div class="history-rating">
-                                        التقييم العام: <span class="rating-good">جيد (4.2 / 5)</span>
-                                    </div>
-                                    <div class="history-details">
-                                        <div class="history-criteria">
-                                            <span class="history-criterion">الجودة: ممتاز (5)</span>
-                                            <span class="history-criterion">التسليم: جيد (4)</span>
-                                            <span class="history-criterion">السعر: متوسط (3)</span>
-                                            <span class="history-criterion">التواصل: جيد (4)</span>
-                                        </div>
-                                        <div class="history-comment">
-                                            <strong>ملاحظات:</strong> جودة الكتاكيت ممتازة ولكن الأسعار أعلى قليلاً من المتوسط.
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                <div class="history-item">
-                                    <div class="history-header">
-                                        <div class="font-semibold">مورد 2 (شركة النور)</div>
-                                        <div class="history-date">10/05/2025</div>
-                                    </div>
-                                    <div class="history-rating">
-                                        التقييم العام: <span class="rating-average">متوسط (3.5 / 5)</span>
-                                    </div>
-                                    <div class="history-details">
-                                        <div class="history-criteria">
-                                            <span class="history-criterion">الجودة: جيد (4)</span>
-                                            <span class="history-criterion">التسليم: متوسط (3)</span>
-                                            <span class="history-criterion">السعر: جيد (4)</span>
-                                            <span class="history-criterion">التواصل: متوسط (3)</span>
-                                        </div>
-                                        <div class="history-comment">
-                                            <strong>ملاحظات:</strong> أسعار جيدة ولكن هناك تأخير بسيط في بعض مواعيد التسليم.
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                <div class="history-item">
-                                    <div class="history-header">
-                                        <div class="font-semibold">مورد 1 (أحمد حسن)</div>
-                                        <div class="history-date">15/04/2025</div>
-                                    </div>
-                                    <div class="history-rating">
-                                        التقييم العام: <span class="rating-excellent">ممتاز (4.8 / 5)</span>
-                                    </div>
-                                    <div class="history-details">
-                                        <div class="history-criteria">
-                                            <span class="history-criterion">الجودة: ممتاز (5)</span>
-                                            <span class="history-criterion">التسليم: ممتاز (5)</span>
-                                            <span class="history-criterion">السعر: جيد (4)</span>
-                                            <span class="history-criterion">التواصل: ممتاز (5)</span>
-                                        </div>
-                                        <div class="history-comment">
-                                            <strong>ملاحظات:</strong> أداء ممتاز في جميع الجوانب.
-                                        </div>
-                                    </div>
-                                </div>
+                                <div class="text-center text-gray-500 py-6">جاري تحميل سجل التقييمات...</div>
                             </div>
                             
                             <!-- Pagination -->
@@ -525,10 +465,6 @@
                             </div>
                             
                             <div class="mt-4">
-                                <button id="add-criteria-btn" class="btn btn-primary">
-                                    <i class="fas fa-plus"></i>
-                                    <span>إضافة معيار جديد</span>
-                                </button>
                                 <button id="save-criteria-btn" class="btn btn-success">
                                     <i class="fas fa-save"></i>
                                     <span>حفظ الأوزان</span>
@@ -549,7 +485,6 @@
         const tabContents = document.querySelectorAll(".tab-content");
         const evaluationForm = document.getElementById("evaluation-form");
         const saveEvaluationBtn = document.getElementById("save-evaluation-btn");
-        const addCriteriaBtn = document.getElementById("add-criteria-btn");
         const saveCriteriaBtn = document.getElementById("save-criteria-btn");
 
         // --- Load User Info --- 
@@ -651,27 +586,9 @@
             alert("تم حفظ أوزان المعايير بنجاح");
         });
 
-        // --- Add New Criteria (Placeholder) --- 
-        addCriteriaBtn.addEventListener("click", () => {
-            alert("وظيفة إضافة معيار جديد سيتم تنفيذها لاحقاً.");
-            // In a real implementation, you would open a modal or add a new row to the list
-        });
-
         // --- Load Data (Placeholders) --- 
-        function loadSuppliers() {
-            // In a real implementation, fetch suppliers and populate the select dropdown
-            console.log("Loading suppliers...");
-        }
         
-        function loadEvaluationHistory() {
-            // In a real implementation, fetch evaluation history and populate the list
-            console.log("Loading evaluation history...");
-        }
         
-        function loadEvaluationCriteria() {
-            // In a real implementation, fetch criteria and weights
-            console.log("Loading evaluation criteria...");
-        }
 
         // --- Initial Load --- 
         document.addEventListener("DOMContentLoaded", () => {

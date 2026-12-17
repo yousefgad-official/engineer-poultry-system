@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
+    <script src="./js/metrics.js"></script>
     <script src="./js/bridge.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -713,19 +714,16 @@
         
         // دالة لتصدير البيانات إلى Excel
         function exportToExcel() {
-            // سيتم تنفيذ هذه الوظيفة لاحقاً
-            showNotification('سيتم تنفيذ هذه الوظيفة قريباً', 'info');
+            ipcRenderer.send('export-distributions-to-excel');
         }
         
         // دالة لتصدير البيانات إلى PDF
         function exportToPDF() {
-            // سيتم تنفيذ هذه الوظيفة لاحقاً
-            showNotification('سيتم تنفيذ هذه الوظيفة قريباً', 'info');
+            ipcRenderer.send('export-distributions-to-pdf');
         }
         
         // دالة لعرض إشعار
         function showNotification(message, type = 'info') {
-            // سيتم تنفيذ هذه الوظيفة لاحقاً
             alert(message);
         }
     </script>

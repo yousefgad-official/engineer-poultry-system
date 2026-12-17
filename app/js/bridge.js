@@ -71,25 +71,13 @@
     COLLECTIONS.forEach(function (c) { data.collections[c] = []; });
 
     // حساب مدير افتراضي - يُغيَّر من شاشة الإعدادات
+    // حساب المدير يُنشأ بدون كلمة مرور، ويضع المستخدم كلمته عند أول تشغيل
     data.collections.users.push({
-      id: 1, username: 'admin', password: 'admin123', fullName: 'مدير النظام',
-      role: 'admin', email: '', phone: '', active: true,
+      id: 1, username: 'admin', password: '', fullName: 'مدير النظام',
+      role: 'admin', email: '', phone: '', active: true, mustSetPassword: true,
       createdAt: new Date().toISOString()
     });
 
-    // بيانات مرجعية أساسية (بدون أي بيانات تشغيلية)
-    data.collections.chickTypes.push(
-      { id: 2, name: 'كتكوت أبيض', description: 'كتكوت تسمين أبيض', active: true, createdAt: new Date().toISOString() },
-      { id: 3, name: 'كتكوت ساسو', description: 'كتكوت ساسو (فرنساوي)', active: true, createdAt: new Date().toISOString() },
-      { id: 4, name: 'كتكوت بلدي', description: 'كتكوت بلدي', active: true, createdAt: new Date().toISOString() }
-    );
-    data.collections.expenseCategories.push(
-      { id: 5, name: 'أعلاف', description: 'مصروفات الأعلاف', active: true },
-      { id: 6, name: 'أدوية وتحصينات', description: 'مصروفات بيطرية', active: true },
-      { id: 7, name: 'نقل ومواصلات', description: 'مصروفات النقل', active: true },
-      { id: 8, name: 'صيانة', description: 'صيانة المعدات والعنابر', active: true },
-      { id: 9, name: 'رواتب وأجور', description: 'رواتب العاملين', active: true }
-    );
     data.meta.seq = 100;
     return data;
   }
@@ -257,12 +245,10 @@
 
     if (collName === 'salesInvoices' || collName === 'purchaseInvoices') {
       if (Array.isArray(row.items) && row.items.length) {
-        var total = 0, qty = 0, ct = null;
+        var total = EpsMetrics.itemsTotal(row.items);
+        var qty = EpsMetrics.itemsQuantity(row.items);
+        var ct = null;
         row.items.forEach(function (it) {
-          var q = num(it.quantity);
-          var pr = num(it.price !== undefined ? it.price : it.unitPrice);
-          total += q * pr;
-          qty += q;
           if (!ct) ct = it.ChickTypeId || it.chickTypeId;
         });
         if (row.totalAmount === undefined || row.totalAmount === null || num(row.totalAmount) === 0) row.totalAmount = total;
@@ -329,55 +315,40 @@
 
   function recalcBalances() {
     var accounts = coll('bankAccounts');
-    var txns = coll('transactions');
+    var ledger = EpsMetrics.accountLedger(accounts, coll('transactions'));
     accounts.forEach(function (a) {
-      a.currentBalance = num(a.initialBalance);
+      if (ledger.balances[String(a.id)] !== undefined) a.currentBalance = ledger.balances[String(a.id)];
     });
-    txns.sort(function (x, y) {
-      return String(x.date || x.createdAt || '').localeCompare(String(y.date || y.createdAt || '')) || (x.id - y.id);
-    });
-    txns.forEach(function (t) {
-      var acc = accounts.filter(function (a) { return String(a.id) === String(t.BankAccountId || t.bankAccountId); })[0];
-      var amount = num(t.amount);
-      if (t.type === 'deposit') {
-        if (acc) acc.currentBalance = num(acc.currentBalance) + amount;
-      } else if (t.type === 'withdrawal') {
-        if (acc) acc.currentBalance = num(acc.currentBalance) - amount;
-      } else if (t.type === 'transfer') {
-        if (acc) acc.currentBalance = num(acc.currentBalance) - amount;
-        var to = accounts.filter(function (a) { return String(a.id) === String(t.toAccountId); })[0];
-        if (to) to.currentBalance = num(to.currentBalance) + amount;
-      }
-      t.balanceAfter = acc ? num(acc.currentBalance) : 0;
+    coll('transactions').forEach(function (t) {
+      if (ledger.transactions[String(t.id)] !== undefined) t.balanceAfter = ledger.transactions[String(t.id)];
     });
   }
 
   function recalcInvoiceStatus(inv) {
-    var total = num(inv.totalAmount);
     var paid = num(inv.amountPaid !== undefined ? inv.amountPaid : inv.paidAmount);
-    if (inv.amountPaid === undefined) inv.amountPaid = paid;
+    inv.amountPaid = paid;
     inv.paidAmount = paid;
     if (inv.status === 'cancelled') return;
-    if (paid <= 0) inv.status = 'pending';
-    else if (paid + 0.009 >= total) inv.status = 'paid';
-    else inv.status = 'partial';
+    inv.status = EpsMetrics.invoiceStatus(inv.totalAmount, paid);
   }
 
   function recalcCustomerBalances() {
-    coll('customers').forEach(function (c) { c.balance = 0; });
-    coll('salesInvoices').forEach(function (inv) {
-      if (inv.status === 'cancelled') return;
-      var c = coll('customers').filter(function (x) { return String(x.id) === String(inv.customerId); })[0];
-      if (c) c.balance = num(c.balance) + (num(inv.totalAmount) - num(inv.amountPaid));
+    var invoices = coll('salesInvoices');
+    coll('customers').forEach(function (c) {
+      c.balance = invoices.reduce(function (sum, inv) {
+        if (String(inv.customerId) !== String(c.id)) return sum;
+        return sum + EpsMetrics.customerDebt([inv]);
+      }, 0);
     });
   }
 
   function recalcSupplierBalances() {
-    coll('suppliers').forEach(function (s) { s.balance = 0; });
-    coll('purchaseInvoices').forEach(function (inv) {
-      if (inv.status === 'cancelled') return;
-      var s = coll('suppliers').filter(function (x) { return String(x.id) === String(inv.supplierId); })[0];
-      if (s) s.balance = num(s.balance) + (num(inv.totalAmount) - num(inv.amountPaid));
+    var invoices = coll('purchaseInvoices');
+    coll('suppliers').forEach(function (s2) {
+      s2.balance = invoices.reduce(function (sum, inv) {
+        if (String(inv.supplierId) !== String(s2.id)) return sum;
+        return sum + EpsMetrics.supplierDebt([inv]);
+      }, 0);
     });
   }
 
@@ -635,17 +606,10 @@
 
   function computeDashboard() {
     var now = new Date();
-    var ym = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
-    var sales = 0, expenses = 0;
-    coll('salesInvoices').forEach(function (i) {
-      if (i.status === 'cancelled') return;
-      if (String(i.date || '').slice(0, 7) === ym) sales += num(i.totalAmount);
-    });
-    coll('expenses').forEach(function (e) {
-      if (String(e.date || '').slice(0, 7) === ym) expenses += num(e.amount);
-    });
-    var pending = 0;
-    coll('customers').forEach(function (c) { pending += Math.max(0, num(c.balance)); });
+    var month = EpsMetrics.monthRange(now);
+    var sales = EpsMetrics.salesTotal(coll('salesInvoices'), month);
+    var expenses = EpsMetrics.expensesTotal(coll('expenses'), month);
+    var pending = EpsMetrics.customerDebt(coll('salesInvoices'));
 
     var latest = null;
     coll('dailyPrices').slice().sort(function (a, b) {
@@ -654,29 +618,23 @@
       if (!latest) latest = p;
     });
 
-    // اتجاه الأسعار: آخر 30 يوم
     var trendLabels = [], trendPrices = [];
     var days = {};
     coll('dailyPrices').forEach(function (p) {
       var d = String(p.date || '').split('T')[0];
-      if (!d) return;
-      if (!days[d] || num(p.price) > 0) days[d] = num(p.price);
+      if (d) days[d] = num(p.price);
     });
-    var keys = Object.keys(days).sort().slice(-30);
-    keys.forEach(function (k) { trendLabels.push(k.slice(5)); trendPrices.push(days[k]); });
+    Object.keys(days).sort().slice(-30).forEach(function (k) {
+      trendLabels.push(k.slice(5));
+      trendPrices.push(days[k]);
+    });
 
-    // المبيعات الشهرية: آخر 6 أشهر
     var salesLabels = [], salesValues = [];
     for (var i = 5; i >= 0; i--) {
       var d2 = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      var key = d2.getFullYear() + '-' + String(d2.getMonth() + 1).padStart(2, '0');
-      var total = 0;
-      coll('salesInvoices').forEach(function (inv) {
-        if (inv.status === 'cancelled') return;
-        if (String(inv.date || '').slice(0, 7) === key) total += num(inv.totalAmount);
-      });
-      salesLabels.push(key);
-      salesValues.push(total);
+      var range = EpsMetrics.monthRange(d2);
+      salesLabels.push(range.from.slice(0, 7));
+      salesValues.push(EpsMetrics.salesTotal(coll('salesInvoices'), range));
     }
 
     var activity = [];
@@ -704,28 +662,30 @@
 
   function expenseSummary() {
     var now = new Date();
-    var ym = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
-    var y = String(now.getFullYear());
-    var totalMonth = 0, totalYear = 0, countMonth = 0;
-    var byCat = {};
-    var monthly = {};
-    coll('expenses').forEach(function (e) {
-      var d = String(e.date || '').slice(0, 10);
-      if (d.slice(0, 7) === ym) {
-        totalMonth += num(e.amount); countMonth++;
-        var cat = findById('expenseCategories', e.expenseCategoryId || e.categoryId);
-        var name = cat ? cat.name : 'غير مصنّف';
-        byCat[name] = (byCat[name] || 0) + num(e.amount);
-      }
-      if (d.slice(0, 4) === y) totalYear += num(e.amount);
-      var mk = d.slice(0, 7);
-      if (mk) monthly[mk] = (monthly[mk] || 0) + num(e.amount);
-    });
+    var month = EpsMetrics.monthRange(now);
+    var year = { from: now.getFullYear() + '-01-01', to: now.getFullYear() + '-12-31' };
+    var expenses = coll('expenses');
+
+    var totalMonth = EpsMetrics.expensesTotal(expenses, month);
+    var totalYear = EpsMetrics.expensesTotal(expenses, year);
+    var countMonth = expenses.filter(function (e) { return EpsMetrics.inRange(e, month); }).length;
+
+    var byCat = EpsMetrics.expensesByCategory(expenses, coll('expenseCategories'), month);
     var top = '-', topVal = -1;
     Object.keys(byCat).forEach(function (k) { if (byCat[k] > topVal) { topVal = byCat[k]; top = k; } });
+
+    var monthly = {};
+    expenses.forEach(function (e) {
+      var d = String(e.date || '').slice(0, 7);
+      if (d) monthly[d] = (monthly[d] || 0) + num(e.amount);
+    });
     var months = Object.keys(monthly).sort().slice(-6);
+
     return {
-      totalMonth: totalMonth, totalYear: totalYear, countMonth: countMonth, topCategoryMonth: top,
+      totalMonth: totalMonth,
+      totalYear: totalYear,
+      countMonth: countMonth,
+      topCategoryMonth: top,
       monthlyExpenses: { labels: months, values: months.map(function (m) { return monthly[m]; }) },
       byCategory: byCat
     };
@@ -733,36 +693,34 @@
 
   function bankSummary() {
     var accounts = coll('bankAccounts');
-    var totalBalance = 0, activeAccounts = 0;
-    accounts.forEach(function (a) { totalBalance += num(a.currentBalance); if (a.active) activeAccounts++; });
-    var now = new Date();
-    var ym = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
-    var totalDeposits = 0, totalWithdrawals = 0;
-    coll('transactions').forEach(function (t) {
-      if (String(t.date || '').slice(0, 7) !== ym) return;
-      if (t.type === 'deposit') totalDeposits += num(t.amount);
-      if (t.type === 'withdrawal') totalWithdrawals += num(t.amount);
-    });
+    var transactions = coll('transactions');
+    var month = EpsMetrics.monthRange(new Date());
+    var flow = EpsMetrics.cashFlow(transactions, month);
     return {
-      totalBalance: totalBalance, totalDeposits: totalDeposits, totalWithdrawals: totalWithdrawals,
-      activeAccounts: activeAccounts, accountsCount: accounts.length,
-      balanceChangePercent: 0, depositsChangePercent: 0, withdrawalsChangePercent: 0
+      totalBalance: EpsMetrics.totalBalance(accounts, transactions),
+      totalDeposits: flow.deposits,
+      totalWithdrawals: flow.withdrawals,
+      activeAccounts: accounts.filter(function (a) { return a.active; }).length,
+      accountsCount: accounts.length,
+      balanceChangePercent: 0,
+      depositsChangePercent: 0,
+      withdrawalsChangePercent: 0
     };
   }
 
   function distributionStats(period) {
     var now = new Date();
-    var start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    if (period === 'week') start = new Date(now.getTime() - 7 * 86400000);
-    else if (period === 'month') start = new Date(now.getFullYear(), now.getMonth(), 1);
-    var qty = 0, amount = 0;
-    coll('distributions').forEach(function (d) {
-      var dt = new Date(String(d.date || '').split('T')[0] + 'T00:00:00');
-      if (isNaN(dt.getTime()) || dt < start) return;
-      qty += num(d.quantity);
-      amount += num(d.totalPrice) || num(d.quantity) * num(d.unitPrice);
-    });
-    return { totalQuantity: qty, totalAmount: amount, count: coll('distributions').length };
+    var range;
+    if (period === 'week') {
+      range = { from: new Date(now.getTime() - 7 * 86400000).toISOString().slice(0, 10), to: now.toISOString().slice(0, 10) };
+    } else if (period === 'month') {
+      range = EpsMetrics.monthRange(now);
+    } else {
+      var d = now.toISOString().slice(0, 10);
+      range = { from: d, to: d };
+    }
+    var totals = EpsMetrics.distributionTotals(coll('distributions'), range);
+    return { totalQuantity: totals.quantity, totalAmount: totals.amount, count: coll('distributions').length };
   }
 
   function reportRows(kind, filters) {
@@ -902,6 +860,7 @@
     var users = coll('users');
     var u = users.filter(function (x) { return String(x.username).toLowerCase() === String(username || '').trim().toLowerCase(); })[0];
     if (!u) return { success: false, message: 'اسم المستخدم غير موجود' };
+    if (!u.password) return { success: false, needsSetup: true, message: 'هذا الحساب لم تُضبط له كلمة مرور بعد' };
     if (String(u.password) !== String(password)) return { success: false, message: 'كلمة المرور غير صحيحة' };
     if (u.active === false) return { success: false, message: 'هذا الحساب غير مُفعّل' };
     u.lastLogin = new Date().toISOString();
@@ -1097,6 +1056,22 @@
     logout: function () {
       try { sessionStorage.removeItem('currentUser'); localStorage.removeItem('currentUser'); } catch (e) {}
       return { success: true };
+    },
+    'needs-setup': function () {
+      var users = coll('users');
+      return { success: true, needsSetup: users.length === 0 || users.some(function (u) { return !u.password; }) };
+    },
+    'set-initial-password': function (args) {
+      var d = dataOf(args);
+      var users = coll('users');
+      var u = users.filter(function (x) { return String(x.username) === String(d.username || 'admin'); })[0] || users[0];
+      if (!u) return fail('لا يوجد حساب لإعداد كلمة المرور');
+      if (u.password) return fail('كلمة المرور مضبوطة بالفعل، استخدم شاشة الدخول');
+      if (!d.password || String(d.password).length < 6) return fail('كلمة المرور يجب أن تكون 6 أحرف على الأقل');
+      u.password = String(d.password);
+      u.mustSetPassword = false;
+      persistNow();
+      return { success: true, message: 'تم ضبط كلمة المرور' };
     },
     changePassword: function (args) {
       var o = argsObj(args);
@@ -1601,41 +1576,9 @@
       COLLECTIONS.forEach(function (c) { out[c] = coll(c).length; });
       return out;
     },
-    demo: function () { return loadDemoData(); }
   };
 
   function ensureActive() { ensureReady(); }
-
-  function loadDemoData() {
-    ensureReady();
-    var cust = insertRow('customers', { name: 'مزرعة النور', contactPerson: 'أحمد سمير', phone: '01001234567', address: 'المنصورة', active: true });
-    var cust2 = insertRow('customers', { name: 'محل البركة', contactPerson: 'محمد علي', phone: '01109876543', address: 'طلخا', active: true });
-    var sup = insertRow('suppliers', { name: 'معمل كتاكيت الدلتا', contactPerson: 'حسن فتحي', phone: '01201112223', active: true });
-    var bank = insertRow('bankAccounts', {
-      bankName: 'البنك الأهلي المصري', accountName: 'الحساب الجاري للشركة', accountNumber: '1234567890',
-      accountType: 'current', branch: 'فرع المنصورة', openDate: today(), initialBalance: 50000, status: 'active', active: true
-    });
-    insertRow('transactions', { type: 'deposit', date: today(), BankAccountId: bank.id, amount: 15000, description: 'إيداع تحصيل مبيعات' });
-    insertRow('employees', { name: 'محمود عبد الله', jobTitle: 'مشرف عنبر', phone: '01055556666', hireDate: today(), salary: 6000, status: 'active', active: true });
-    insertRow('vehicles', { type: 'نقل', model: 'إيسوزو', plateNumber: 'د م ص 4521', purchaseDate: today(), purchasePrice: 250000, status: 'active', active: true });
-    insertRow('dailyPrices', { date: today(), price: 12.5, chickTypeId: 2, notes: 'سعر اليوم' });
-    insertRow('dailyPrices', { date: today(), price: 9.75, chickTypeId: 3, notes: 'سعر اليوم' });
-    insertRow('distributions', { date: today(), customerId: cust.id, chickTypeId: 2, quantity: 500, unitPrice: 12.5, status: 'completed' });
-    insertRow('expenses', { date: today(), expenseCategoryId: 5, amount: 3200, description: 'أعلاف - 20 شيكارة', paymentMethod: 'cash', bankAccountId: bank.id });
-    insertRow('salesInvoices', {
-      invoiceNumber: 'S-1001', date: today(), customerId: cust2.id, totalAmount: 6250, amountPaid: 3000,
-      dueDate: today(), chickTypeName: 'كتكوت أبيض', quantity: 500, unitPrice: 12.5, notes: 'فاتورة تجريبية'
-    });
-    insertRow('purchaseInvoices', {
-      invoiceNumber: 'P-1001', date: today(), supplierId: sup.id, totalAmount: 4000, amountPaid: 4000,
-      dueDate: today(), chickTypeName: 'كتكوت أبيض', quantity: 500, unitPrice: 8
-    });
-    insertRow('complaints', { date: today(), customerId: cust.id, subject: 'تأخير في التوريد', description: 'تأخرت الشحنة يومين', status: 'open' });
-    recalcBalances();
-    autoNotifications();
-    persistNow();
-    return { success: true, message: 'تم تحميل بيانات تجريبية' };
-  }
 
   /* ------------------------------------------------------------------ */
   /* 15) الإقلاع                                                         */

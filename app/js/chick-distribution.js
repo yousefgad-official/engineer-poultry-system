@@ -600,7 +600,6 @@ document.addEventListener("DOMContentLoaded", () => {
     // --- تصدير البيانات ---
     exportExcelBtn.addEventListener("click", async () => {
         try {
-            // هذه الوظيفة ستتم إضافتها لاحقاً
             ipcRenderer.send("export-distributions-to-excel");
         } catch (error) {
             console.error("خطأ في تصدير البيانات إلى Excel:", error);
@@ -610,7 +609,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     exportPdfBtn.addEventListener("click", async () => {
         try {
-            // هذه الوظيفة ستتم إضافتها لاحقاً
             ipcRenderer.send("export-distributions-to-pdf");
         } catch (error) {
             console.error("خطأ في تصدير البيانات إلى PDF:", error);

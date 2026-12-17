@@ -586,7 +586,6 @@ document.addEventListener("DOMContentLoaded", () => {
     // --- تصدير البيانات ---
     vehicleExportExcelBtn.addEventListener("click", async () => {
         try {
-            // هذه الوظيفة ستتم إضافتها لاحقاً
             ipcRenderer.send("export-vehicles-to-excel");
         } catch (error) {
             console.error("خطأ في تصدير البيانات إلى Excel:", error);
@@ -596,7 +595,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     vehicleExportPdfBtn.addEventListener("click", async () => {
         try {
-            // هذه الوظيفة ستتم إضافتها لاحقاً
             ipcRenderer.send("export-vehicles-to-pdf");
         } catch (error) {
             console.error("خطأ في تصدير البيانات إلى PDF:", error);
@@ -606,7 +604,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     assetExportExcelBtn.addEventListener("click", async () => {
         try {
-            // هذه الوظيفة ستتم إضافتها لاحقاً
             ipcRenderer.send("export-vehicles-to-excel");
         } catch (error) {
             console.error("خطأ في تصدير البيانات إلى Excel:", error);
@@ -616,7 +613,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     assetExportPdfBtn.addEventListener("click", async () => {
         try {
-            // هذه الوظيفة ستتم إضافتها لاحقاً
             ipcRenderer.send("export-vehicles-to-pdf");
         } catch (error) {
             console.error("خطأ في تصدير البيانات إلى PDF:", error);

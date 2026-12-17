@@ -7,7 +7,11 @@
   "private": true,
   "scripts": {
     "start": "npx --yes serve app",
+    "test": "node tests/run-tests.js",
     "android:add": "npx cap add android",
     "android:sync": "npx cap sync android"
+  },
+  "devDependencies": {
+    "puppeteer": "^23.11.1"
   }
 }
