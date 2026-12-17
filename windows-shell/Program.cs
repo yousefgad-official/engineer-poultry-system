@@ -72,7 +72,8 @@ namespace EngineerPoultrySystem
             var web = new WebView2 { Dock = DockStyle.Fill };
             form.Controls.Add(web);
 
-            var env = await CoreWebView2Environment.CreateAsync(null, userDataFolder, null);
+            var options = new CoreWebView2EnvironmentOptions("--disable-gpu --no-sandbox --disable-features=RendererCodeIntegrity");
+            var env = await CoreWebView2Environment.CreateAsync(null, userDataFolder, options);
             await web.EnsureCoreWebView2Async(env);
 
             // فتح أي رابط خارجي في المتصفح الافتراضي
@@ -96,6 +97,14 @@ namespace EngineerPoultrySystem
             if (selfTest || verify)
             {
                 int exitCode = 1;
+                var watchdog = new System.Windows.Forms.Timer { Interval = 60000 };
+                watchdog.Tick += (ws, we) =>
+                {
+                    watchdog.Stop();
+                    WriteResult(resultPath, "TIMEOUT self test did not finish in 60s (headless session?)");
+                    try { form.Close(); } catch { }
+                };
+                watchdog.Start();
                 form.Shown += async (s, e) =>
                 {
                     try
@@ -135,6 +144,7 @@ namespace EngineerPoultrySystem
                     }
                     finally
                     {
+                        watchdog.Stop();
                         form.Close();
                     }
                 };
